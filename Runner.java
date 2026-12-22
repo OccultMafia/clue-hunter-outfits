@@ -78,6 +78,7 @@ final class Runner {
     private int lastBankCall = -100;
     private boolean stripped;
     private int reshops;
+    private int digClicks;
     private long teleSignature;
     private int emoteTries;
     private int emoteIndex;
@@ -653,6 +654,7 @@ final class Runner {
             if (api.inventory.interact(Items.SPADE.id, "Dig")) {
                 sent = true;
                 sentTick = tick;
+                animSeen = false;
             } else if (tick - phaseTick > 5) {
                 fail("couldn't dig (no spade?)");
             }
@@ -666,6 +668,17 @@ final class Runner {
         if (succeeded()) {
             foundAt();
             next();
+            return;
+        }
+        if (api.player.isAnimating()) animSeen = true;
+        if (!animSeen && lastDialogueTick < sentTick && tick - sentTick >= 4) {
+            // The Dig click didn't land (no dig animation): dig again on the same tile.
+            if (++digClicks >= 3) {
+                fail("the spade's Dig didn't play after 3 clicks at " + tiles.get(tileIndex));
+                return;
+            }
+            out.say("No dig animation at " + tiles.get(tileIndex) + "; digging again");
+            sent = false;
             return;
         }
         if (tick - Math.max(sentTick, lastDialogueTick) >= 6) nextTile("nothing at " + tiles.get(tileIndex));
@@ -925,6 +938,7 @@ final class Runner {
         walkCalls = 0;
         emoteIndex = 0;
         emoteTries = 0;
+        digClicks = 0;
         failSeen = false;
         if (p != Phase.ACT && p != Phase.EXIT) messageSeen = false;
         out.progress();
