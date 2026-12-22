@@ -72,13 +72,13 @@ enum OutfitSet {
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Edgeville"))
                     .pieces(Items.ORNATE_TOP)
                     .note("East of the Black Knights' Fortress (wiki square 3035,3518 r1.5)"),
-            Step.dig("ornate-cape", 3236, 3608, 0).radius(3).wilderness()
+            Step.dig("ornate-cape", 3235, 3631, 0).wilderness()
                     .carry(Items.GOBLIN_MAIL)
                     .wear(Items.wealth())
                     .tele(Tele.worn(Items.burning(), EquipmentInventorySlot.AMULET, "Chaos Temple", "Okay"))
                     .exit(Tele.worn(Items.wealth(), EquipmentInventorySlot.RING, "Grand Exchange"))
                     .pieces(Items.ORNATE_CAPE)
-                    .note("Chaos Temple entrance, Wilderness level 11-12 (temple at 3240,3608); estimate"),
+                    .note("3235,3631 by the Chaos Temple, Wilderness level 14 (from the user)"),
             Step.emotes("ornate-helm", 3246, 3362, 0, "Bow", "Yes", "Clap").exact()
                     .carry(Items.PLAIN_PIZZA, Items.CHEESE, Items.WOODEN_SHIELD)
                     .tele(Tele.tab(Items.VARROCK_TAB))
