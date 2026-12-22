@@ -76,6 +76,7 @@ final class Runner {
     private int lastClick = -100;
     private int lastBankCall = -100;
     private boolean stripped;
+    private int reshops;
     private long teleSignature;
     private int emoteTries;
     private int emoteIndex;
@@ -253,6 +254,8 @@ final class Runner {
     private void beginStep(Step s) {
         step = s;
         attempt = 0;
+        reshops = 0;
+        tiles = new ArrayList<>();
         escapes = 0;
         restartStep();
     }
@@ -261,8 +264,11 @@ final class Runner {
         boolean teleWorn = step.tele == null || !step.tele.isWorn() || equippedId(step.tele.item) != -1;
         plan = step.bankAfterTeleport && teleWorn ? TELE_FIRST : NORMAL;
         stripped = false;
-        tiles = Planner.spiral(step.tile, step.radius);
-        tileIndex = 0;
+        List<WorldPoint> spiral = Planner.spiral(step.tile, step.radius);
+        if (!spiral.equals(tiles) || tileIndex >= spiral.size()) {
+            tiles = spiral;
+            tileIndex = 0;
+        }
         searched.clear();
         goTo(0);
     }
@@ -427,9 +433,9 @@ final class Runner {
 
     /** The bank is short of something: count it as an attempt and shop again. */
     private void reshop(String what) {
-        attempt++;
-        if (attempt >= MAX_ATTEMPTS) {
-            pauseWith("shopping", "Bank still lacks " + what + " for " + step.id + " after shopping " + attempt + " times");
+        reshops++;
+        if (reshops > MAX_ATTEMPTS) {
+            pauseWith("shopping", "Bank still lacks " + what + " for " + step.id + " after shopping " + MAX_ATTEMPTS + " times");
             return;
         }
         out.say("Bank lacks " + what + " for " + step.id + "; shopping again");
@@ -607,6 +613,13 @@ final class Runner {
     private void act() {
         readDialogue();
         if (step.exact && !sent && emoteIndex == 0 && !succeeded()) {
+            for (Req r : step.travelWear) {
+                if (equippedId(r) != -1) {
+                    out.say(r + " is worn at the dig; taking it off again");
+                    goTo(plan.indexOf(Phase.UNWEAR));
+                    return;
+                }
+            }
             String extra = notExact();
             if (extra != null) {
                 fail("carrying or wearing more than the step allows: " + extra);
