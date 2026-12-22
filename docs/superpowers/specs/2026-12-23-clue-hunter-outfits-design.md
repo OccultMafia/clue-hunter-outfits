@@ -58,7 +58,7 @@ pins give the starting coordinates.
 | Gloves + boots | spade, pie dish | dig | SE of Rimmington near Skippy |
 | Legs | spade, raw herring | dig | Air Altar entrance, S of Falador |
 | Top | none | Shrug then Cheer emotes | E of Black Knights' Fortress |
-| Cape | spade, goblin mail | dig | Chaos Temple entrance, Wilderness (~level 38) |
+| Cape | spade, goblin mail, charged ring of wealth (worn) | dig, then ring's GE teleport at once | Chaos Temple entrance, Wilderness level 11-12 (3240,3608) |
 | Helm | **only** plain pizza, wooden shield (worn), cheese | Bow, Yes, Clap emotes | between trees S of Varrock, E of the stone circle |
 
 ### Robes of Ruin (Crack the Clue III, fast route)
@@ -80,9 +80,17 @@ The whole outfit (and the infinite money bag) sits in chests in the Varrock west
    your reward!" and moves the player past the gates.
 3. **Chests.** Search each chest for its piece; leave by teleport (or repeat the emotes).
 
-Getting there: the dig spot is a short walk from Draynor bank, so the 28-item trip starts at the
-Draynor bank with nothing else carried (no teleport to drop). After the dig, bank at Draynor,
-take a Varrock teletab, teleport and walk into the west bank basement.
+Getting there (one trip, no drops):
+
+1. At the bank: wear one equippable required item (e.g. the iron chainbody) to free a slot, wear a
+   charged ring of wealth, and carry the other 27 items plus a Lumbridge teletab.
+2. Break the teletab (it's used up), unequip the chainbody into the freed slot: the inventory is
+   now exactly the 28 items. Walk to the dig tile and dig.
+3. Ring of wealth's Grand Exchange teleport, walk into the Varrock west bank basement.
+
+The wiki says it doesn't matter what is worn for the dig, so the ring stays on. If the dig ever
+fails with it on, the fallback is to take the ring off before digging (to the inventory isn't
+possible, so it would be dropped and the exit becomes a walk); the incident will show it.
 
 ### Corrupted armour
 
@@ -118,7 +126,8 @@ data can be fixed from an incident without touching the runner.
 
 `DIG` (the spade's Dig, then continue any dialogue), `EMOTES` (a list, clicked in the emote tab
 one per tick, waiting for each animation), `SEARCH` (object by id), `TALK` (NPC by id, with
-dialogue answers), `MAKE` (prepare an item, e.g. fill a bowl and heat it on a range), `WALK`.
+dialogue answers), `WALK`. A step can also list `travelWear` items: worn at the bank to free
+inventory slots for the trip's teleport, then unequipped after the teleport (Robes of Ruin dig).
 Every step has a tile, an optional teleport item to get there, a `carry` list and a `wear` list.
 `exactCarry` means the inventory and equipment must hold nothing else (Robes of Ruin dig, Ornate
 helm).
@@ -142,9 +151,9 @@ when every piece is owned (inventory, worn or cached bank), and then the next ti
 Before a set's first step: collect every item its remaining steps need, plus each step's teleport.
 Withdraw what the bank already has; buy the rest on the GE at guide price + the configured margin
 (default 10%), raising the price on a later tick if an offer doesn't fill; collect to the bank.
-Items the GE doesn't sell are made with `MAKE` steps (for example, bowl of hot water: fill a bowl at
-a sink, heat it on a range), and each one is confirmed against the cache's tradeable flag during
-implementation. Leftover purchases are banked, never sold.
+Every item in the source data is bought on the GE (bowl of hot water included). Should a buy
+ever fail as untradeable, that is an incident and a `MAKE` step is added for that item then.
+Leftover purchases are banked, never sold.
 
 Candidate teleports (finalised during implementation, picked by walk time from the landing tile):
 Ardougne / Varrock / Camelot / Falador / Lumbridge teletabs, house tabs for rimmington/yanille
@@ -154,11 +163,13 @@ and are settled when those sets are tested.
 
 ### Wilderness
 
-Steps with `wilderness=true` (Ornate cape) carry only the step's items and the way in (burning
-amulet). Every tick in the Wilderness, `Wilderness` checks for another player whose combat level
-can attack at the current Wilderness level. On sight: walk out south and hop worlds (the Chaos
-Temple is above level 30, where teleports don't work), then retry. A death: `api.graves.tick()`
-until recovered, then the step is re-bought and retried.
+Steps with `wilderness=true` (Ornate cape) carry only the step's items and wear a charged ring of
+wealth (the way in is a walk from Edgeville, or a burning amulet if it lands closer). The moment
+the cape is in the inventory, the ring's Grand Exchange teleport (works up to level 30; the temple
+is at 11-12). Every tick in the Wilderness, `Wilderness` checks for another player whose combat
+level can attack at the current Wilderness level. On sight before the dig: ring teleport out, hop
+worlds, retry. A death: `api.graves.tick()` until recovered, then the step is re-bought and
+retried.
 
 ### Side panel
 
