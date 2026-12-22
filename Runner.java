@@ -87,6 +87,7 @@ final class Runner {
     private boolean recovering;
     private boolean hopped;
     private final Set<WorldPoint> searched = new HashSet<>();
+    private final Map<WorldPoint, Integer> opens = new HashMap<>();
     private String status = "Starting";
     private String problem;
 
@@ -270,6 +271,7 @@ final class Runner {
             tileIndex = 0;
         }
         searched.clear();
+        opens.clear();
         goTo(0);
     }
 
@@ -574,6 +576,12 @@ final class Runner {
         WorldPoint here = api.player.realLocation();
         if (here == null) return;
         status = "Walking to " + target + " for " + step.id;
+        if (step.kind == Step.Kind.VAULT && inVault(here)) {
+            out.say("Already inside the vault; searching");
+            messageSeen = true;
+            goTo(plan.indexOf(Phase.ACT));
+            return;
+        }
         boolean arrived = step.kind == Step.Kind.TALK
                 ? here.getPlane() == target.getPlane() && here.distanceTo(target) <= 6
                 : here.equals(target);
@@ -803,15 +811,37 @@ final class Runner {
             fail("inventory full in the vault");
             return;
         }
-        Optional<TileObject> chest = api.objects.searchAll().withName("Chest").withAction("Search")
-                .withinDistance(15).filter(o -> !searched.contains(o.getWorldLocation())).nearestReachable();
-        if (!chest.isPresent()) {
-            fail("searched every chest; still missing " + missingPieces());
+        // Chests are "Closed chest" (Open) until opened, then searchable; crates last, if pieces are still missing.
+        Optional<TileObject> target = vaultObject("*chest*", "Search");
+        String action = "Search";
+        if (!target.isPresent()) {
+            target = vaultObject("*chest*", "Open").filter(o -> opens.getOrDefault(o.getWorldLocation(), 0) < 3);
+            action = "Open";
+        }
+        if (!target.isPresent()) {
+            target = vaultObject("Crate", "Search");
+            action = "Search";
+        }
+        if (!target.isPresent()) {
+            fail("searched every chest and crate; still missing " + missingPieces());
             return;
         }
-        searched.add(chest.get().getWorldLocation());
-        api.objects.interact(chest.get(), "Search");
+        WorldPoint at = target.get().getWorldLocation();
+        if (action.equals("Search")) searched.add(at); else opens.merge(at, 1, Integer::sum);
+        out.say(action + " " + at);
+        api.objects.interact(target.get(), action);
         sentTick = tick;
+    }
+
+    /** The nearest object in the vault matching the name (wildcards) with the action, not yet searched. */
+    private Optional<TileObject> vaultObject(String name, String action) {
+        return api.objects.searchAll().withNameWildcard(name).withAction(action).withinDistance(12)
+                .filter(o -> !searched.contains(o.getWorldLocation()) && inVault(o.getWorldLocation())).nearestReachable();
+    }
+
+    /** Inside the Varrock west bank basement vault, past the gates (the room south of 3191,9825). */
+    private static boolean inVault(WorldPoint p) {
+        return p != null && p.getPlane() == 0 && p.getX() >= 3186 && p.getX() <= 3197 && p.getY() >= 9817 && p.getY() <= 9824;
     }
 
     private void exit() {

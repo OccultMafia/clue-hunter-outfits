@@ -25,7 +25,7 @@ import net.runelite.client.ui.NavigationButton;
 import org.pureapps.api.scripts.Script;
 import org.pureapps.api.scripts.ScriptManifest;
 
-@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.8",
+@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.9",
         description = "Buys the items and teleports for the clue event sets (Clue hunter, Ornate, Robes of Ruin, "
                 + "Corrupted) and gets every piece. Needs Trusted mode and a members world.")
 public class Main extends Script implements CluePanel.Controller, Runner.Reporter {
