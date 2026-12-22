@@ -88,10 +88,20 @@ final class Step {
     Step variant(Step v) { variant = v; return this; }
     Step note(String n) { note = n; return this; }
 
+    /**
+     * What the step wears: its own wear list, plus a charged ring of wealth on every step that
+     * may wear something extra (not an exact step, whose wear list is all it may wear).
+     */
+    List<Req> wearing() {
+        List<Req> w = new ArrayList<>(wear);
+        if (!exact && !w.contains(Items.wealth())) w.add(Items.wealth());
+        return w;
+    }
+
     /** Every requirement the step loads out with: carry, wear, travelWear and the teleports' items. */
     List<Req> allReqs() {
         List<Req> all = new ArrayList<>(carry);
-        all.addAll(wear);
+        for (Req r : wearing()) if (!all.contains(r)) all.add(r);
         all.addAll(travelWear);
         if (tele != null) all.add(tele.item);
         if (exit != null && (tele == null || !exit.item.equals(tele.item))) all.add(exit.item);
@@ -100,7 +110,7 @@ final class Step {
 
     /** The requirements worn for the trip: wear, travelWear and worn teleports. */
     List<Req> wornReqs() {
-        List<Req> worn = new ArrayList<>(wear);
+        List<Req> worn = new ArrayList<>(wearing());
         worn.addAll(travelWear);
         if (tele != null && tele.isWorn() && !worn.contains(tele.item)) worn.add(tele.item);
         if (exit != null && exit.isWorn() && !worn.contains(exit.item)) worn.add(exit.item);

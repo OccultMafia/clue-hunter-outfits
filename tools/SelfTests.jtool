@@ -47,6 +47,13 @@ public class SelfTests {
         check("buy 2 fish food", buy.get(Items.one(Items.FISH_FOOD)) == 2, buy);
         check("nothing to make when owned", !Planner.buyable(ruinNeeds, r -> 1).containsKey(Items.used(Items.POISON)), "");
 
+        // ring of wealth worn on every step that may wear extras
+        check("corrupted wears a ring", OutfitSet.CORRUPTED.step("corrupted-body").wornReqs().contains(Items.wealth()), "");
+        check("ornate helm wears nothing", OutfitSet.ORNATE.step("ornate-helm").wornReqs().isEmpty(),
+                OutfitSet.ORNATE.step("ornate-helm").wornReqs());
+        check("ruin dig wears its ring once", OutfitSet.RUIN.step("ruin-dig").wornReqs().stream()
+                .filter(r -> r.equals(Items.wealth())).count() == 1, "");
+
         // ready / done
         Set<String> flags = new HashSet<>();
         List<Step> ready = Planner.ready(OutfitSet.RUIN, id -> false, flags, Set.of());
