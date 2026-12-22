@@ -76,6 +76,7 @@ final class Runner {
     private int lastClick = -100;
     private int lastBankCall = -100;
     private boolean stripped;
+    private long teleSignature;
     private int emoteTries;
     private int emoteIndex;
     private boolean animSeen;
@@ -347,6 +348,11 @@ final class Runner {
         return false;
     }
 
+    /** Changes when a teleport uses a charge (jewellery id changes) or a tab (count drops). */
+    private long teleSignature(Tele t) {
+        return t.isWorn() ? equippedId(t.item) : carried(t.item);
+    }
+
     private int bankedId(Req r) {
         for (int id : r.ids) if (api.bank.cachedQuantity(id) > 0) return id;
         return -1;
@@ -392,6 +398,12 @@ final class Runner {
                 next();
                 return;
             }
+            if (!isExit && here.getPlane() == step.tile.getPlane() && here.distanceTo(step.tile) <= 40) {
+                out.say("Already " + here.distanceTo(step.tile) + " tiles from " + step.tile + "; walking instead of " + t);
+                next();
+                return;
+            }
+            teleSignature = teleSignature(t);
             if (api.bank.isOpen()) {
                 api.bank.close();
                 return;
@@ -418,6 +430,12 @@ final class Runner {
         }
         if (here.distanceTo(teleFrom) > 15 || here.getPlane() != teleFrom.getPlane()) {
             out.say("Teleported to " + here);
+            next();
+            return;
+        }
+        if (tick - sentTick > 4 && !api.player.isAnimating() && teleSignature(t) != teleSignature) {
+            // A charge or tab was used up but the player barely moved: it landed close to where it started.
+            out.say("Teleport used (" + t + ") and landed near the start, at " + here);
             next();
             return;
         }
