@@ -267,6 +267,11 @@ final class Runner {
 
     private void bank() {
         status = "Banking for " + step.id;
+        if (batchable(step) && carriesStep(step)) {
+            out.say("Already carrying everything for " + step.id + "; no bank visit");
+            next();
+            return;
+        }
         if (!api.bank.isOpen()) {
             callBank();
             return;
@@ -308,21 +313,74 @@ final class Runner {
             return;
         }
         // 3. Then exactly the carried items (and an inventory teleport).
+        Map<Req, Integer> load = loadFor(step);
         Map<Integer, Integer> amounts = new LinkedHashMap<>();
-        List<Req> carriedReqs = new ArrayList<>(step.carry);
-        if (step.tele != null && !step.tele.isWorn()) carriedReqs.add(step.tele.item);
-        for (Req r : carriedReqs) amounts.merge(chooseId(r), r.qty, Math::max);
+        for (Map.Entry<Req, Integer> e : load.entrySet()) amounts.merge(chooseId(e.getKey()), e.getValue(), Math::max);
         if (api.bank.reconcile(Loadout.carrying(amounts))) {
             lastClick = tick;
             return;
         }
         List<Req> missing = new ArrayList<>();
-        for (Req r : carriedReqs) if (carried(r) < r.qty) missing.add(r);
-        if (!missing.isEmpty()) {
-            reshop(missing.toString());
+        List<Req> missingOwn = new ArrayList<>();
+        List<Req> ownReqs = new ArrayList<>(step.carry);
+        if (step.tele != null && !step.tele.isWorn()) ownReqs.add(step.tele.item);
+        for (Map.Entry<Req, Integer> e : load.entrySet()) {
+            if (carried(e.getKey()) >= e.getValue()) continue;
+            missing.add(e.getKey());
+            if (ownReqs.contains(e.getKey())) missingOwn.add(e.getKey());
+        }
+        if (!missingOwn.isEmpty()) {
+            reshop(missingOwn.toString());
             return;
         }
+        if (!missing.isEmpty()) {
+            out.say("Bank lacks " + missing + " for later steps; they will bank for themselves");
+        }
         next();
+    }
+
+    /** Ordinary steps share one trip; exact and Wilderness steps load only their own items. */
+    private boolean batchable(Step s) {
+        return !s.exact && !s.wilderness;
+    }
+
+    /** The step's carry items and inventory teleport are carried, and its worn items worn or carried. */
+    private boolean carriesStep(Step s) {
+        for (Req r : s.carry) if (carried(r) < r.qty) return false;
+        if (s.tele != null && !s.tele.isWorn() && carried(s.tele.item) < 1) return false;
+        for (Req r : s.wornReqs()) if (equippedId(r) == -1 && carried(r) < 1) return false;
+        return true;
+    }
+
+    /**
+     * What to take from the bank into the inventory. A batchable step loads every remaining
+     * batchable step of the set (their worn items carried, put on at their step), unless that
+     * would not fit; otherwise just its own carry items and inventory teleport.
+     */
+    private Map<Req, Integer> loadFor(Step s) {
+        Map<Req, Integer> own = new LinkedHashMap<>();
+        for (Req r : s.carry) own.merge(r, r.qty, Math::max);
+        if (s.tele != null && !s.tele.isWorn()) own.merge(s.tele.item, 1, Math::max);
+        if (!batchable(s)) return own;
+        List<Step> batch = new ArrayList<>();
+        for (Step o : set.steps) {
+            if (batchable(o) && !skipped.contains(o.id) && !Planner.done(o, this::owns, flags)) batch.add(o);
+        }
+        Map<Req, Integer> all = Planner.needs(batch);
+        for (Req r : s.wornReqs()) all.remove(r); // worn now
+        all.keySet().removeIf(r -> equippedId(r) != -1); // already worn from an earlier step
+        int slots = 0;
+        for (Map.Entry<Req, Integer> e : all.entrySet()) slots += stackable(e.getKey()) ? 1 : e.getValue();
+        if (slots > 28) {
+            out.say("The whole set's items need " + slots + " slots; loading " + s.id + " only");
+            return own;
+        }
+        return all;
+    }
+
+    private static boolean stackable(Req r) {
+        String n = r.buy.name.toLowerCase();
+        return n.endsWith(" rune") || n.endsWith(" teleport") || n.equals("coins");
     }
 
     /** The bank is short of something: count it as an attempt and shop again. */
@@ -637,6 +695,27 @@ final class Runner {
                 if (tick - phaseTick > 10) fail("NPC " + step.npcId + " not found near " + step.tile);
                 return;
             }
+            if (!Reachability.canReach(npc.get())) {
+                // nearestReachable falls back to one behind a closed door: walk to it (the walker opens doors).
+                status = "Walking to " + npc.get().getName() + " (door or gate in the way)";
+                sent = false; // a timed-out Talk-to isn't a failed talk while we walk
+                if (!api.walker.isWalking()) {
+                    Walker.WalkState st = api.walker.getState();
+                    if (walkCalls > 0 && (st == Walker.WalkState.NO_PATH || st == Walker.WalkState.STUCK)) {
+                        fail("walker " + st + " to " + npc.get().getName() + " at " + npc.get().getWorldLocation());
+                        return;
+                    }
+                    if (++walkCalls > 10) {
+                        fail("walked 10 times and still can't reach " + npc.get().getName());
+                        return;
+                    }
+                    out.say(npc.get().getName() + " can't be reached from " + api.player.realLocation()
+                            + " (walker " + api.walker.getState() + "); walking to it");
+                    api.walker.walkTo(npc.get().getWorldLocation());
+                }
+                return;
+            }
+            if (api.walker.isWalking()) api.walker.cancel();
             if (api.npcs.interact(npc.get(), "Talk-to")) {
                 sent = true;
                 sentTick = tick;
