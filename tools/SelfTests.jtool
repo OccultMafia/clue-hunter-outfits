@@ -39,6 +39,14 @@ public class SelfTests {
         Map<Req, Integer> sf = Planner.shortfall(n, r -> r.buy.id == Items.ARDOUGNE_TAB.id ? 1 : 5);
         check("shortfall one tab", sf.size() == 1 && sf.get(Items.used(Items.ARDOUGNE_TAB)) == 1, sf);
 
+        // made items: shop their inputs instead
+        Map<Req, Integer> ruinNeeds = Planner.needs(List.of(OutfitSet.RUIN.step("ruin-dig")));
+        Map<Req, Integer> buy = Planner.buyable(ruinNeeds, r -> 0);
+        check("no poisoned fish food on the buy list", !buy.containsKey(Items.one(Items.POISONED_FISH_FOOD)), buy);
+        check("buy poison", buy.get(Items.used(Items.POISON)) == 1, buy);
+        check("buy 2 fish food", buy.get(Items.one(Items.FISH_FOOD)) == 2, buy);
+        check("nothing to make when owned", !Planner.buyable(ruinNeeds, r -> 1).containsKey(Items.used(Items.POISON)), "");
+
         // ready / done
         Set<String> flags = new HashSet<>();
         List<Step> ready = Planner.ready(OutfitSet.RUIN, id -> false, flags, Set.of());

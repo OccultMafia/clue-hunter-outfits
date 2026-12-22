@@ -67,6 +67,26 @@ final class Planner {
         return total;
     }
 
+    /**
+     * {@code needs} with every made item (see {@link Items#recipe}) replaced by its inputs, for
+     * as many as aren't owned yet: what the GE must sell.
+     */
+    static Map<Req, Integer> buyable(Map<Req, Integer> needs, ToIntFunction<Req> have) {
+        Map<Req, Integer> out = new LinkedHashMap<>();
+        for (Map.Entry<Req, Integer> e : needs.entrySet()) {
+            Item[] inputs = Items.recipe(e.getKey().buy);
+            if (inputs == null) {
+                out.merge(e.getKey(), e.getValue(), Integer::sum);
+                continue;
+            }
+            int toMake = Math.max(0, e.getValue() - have.applyAsInt(e.getKey()));
+            for (Item in : inputs) {
+                if (toMake > 0) out.merge(Items.used(in), toMake, Integer::sum);
+            }
+        }
+        return out;
+    }
+
     /** The part of {@code needs} not covered by what is {@code have} (owned anywhere). */
     static Map<Req, Integer> shortfall(Map<Req, Integer> needs, ToIntFunction<Req> have) {
         Map<Req, Integer> out = new LinkedHashMap<>();

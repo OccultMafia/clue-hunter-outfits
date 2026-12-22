@@ -230,12 +230,14 @@ final class Runner {
         for (Step s : set.steps) {
             if (!remaining.contains(s) && !skipped.contains(s.id) && !Planner.done(s, this::owns, flags)) remaining.add(s);
         }
-        shopping = new Shopping(api, out::say, () -> Planner.shortfall(Planner.needs(remaining), this::have));
+        shopping = new Shopping(api, out::say,
+                () -> Planner.shortfall(Planner.buyable(Planner.needs(remaining), this::have), this::have));
         toPhase(Phase.SHOP);
     }
 
     private void shop() {
         shopping.tick();
+        if (!shopping.status().equals(status)) out.progress(); // each buy or collect is progress
         status = shopping.status();
         if (shopping.problem() != null) {
             pauseWith("shopping", shopping.problem());
@@ -281,6 +283,7 @@ final class Runner {
             return;
         }
         if (tick - lastClick < 2) return;
+        if (makeItems()) return;
         List<Req> worn = step.wornReqs();
         // 1. Exact and Wilderness steps start from nothing worn (exact: nothing extra; Wilderness: nothing at risk).
         if ((step.exact || step.wilderness) && !stripped) {
@@ -337,6 +340,45 @@ final class Runner {
             out.say("Bank lacks " + missing + " for later steps; they will bank for themselves");
         }
         next();
+    }
+
+    /**
+     * Makes a step item the GE doesn't sell (Items.recipe): takes the inputs out, closes the bank,
+     * uses one on the other. True while it is busy; the bank opens again afterwards.
+     */
+    private boolean makeItems() {
+        for (Req r : step.allReqs()) {
+            Item[] in = Items.recipe(r.buy);
+            if (in == null || have(r) > 0) continue;
+            status = "Making " + r.buy.name;
+            if (api.inventory.contains(in[0].id) && api.inventory.contains(in[1].id)) {
+                if (api.bank.isOpen()) {
+                    api.bank.close();
+                } else if (tick - sentTick > 3) {
+                    out.say("Using " + in[0].name + " on " + in[1].name + " to make " + r.buy.name);
+                    api.inventory.useOnItem(in[0].id, in[1].id);
+                    sentTick = tick;
+                }
+                lastClick = tick;
+                return true;
+            }
+            if (!api.bank.isOpen()) {
+                callBank();
+                return true;
+            }
+            if (api.bank.cachedQuantity(in[0].id) + api.inventory.quantity(in[0].id) == 0
+                    || api.bank.cachedQuantity(in[1].id) + api.inventory.quantity(in[1].id) == 0) {
+                reshop(in[0].name + " and " + in[1].name + " to make " + r.buy.name);
+                return true;
+            }
+            Map<Integer, Integer> inputs = new LinkedHashMap<>();
+            inputs.put(in[0].id, 1);
+            inputs.put(in[1].id, 1);
+            api.bank.reconcile(Loadout.carrying(inputs));
+            lastClick = tick;
+            return true;
+        }
+        return false;
     }
 
     /** Ordinary steps share one trip; exact and Wilderness steps load only their own items. */

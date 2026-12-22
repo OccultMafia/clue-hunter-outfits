@@ -53,6 +53,7 @@ final class Items {
     static final Item BONES = new Item(526, "Bones");
     static final Item VIAL = new Item(229, "Vial");
     static final Item OAK_LOGS = new Item(1521, "Oak logs");
+    static final Item POISON = new Item(273, "Poison");
 
     // Teleports
     static final Item COINS = new Item(995, "Coins");
@@ -101,6 +102,15 @@ final class Items {
     static final Item CORRUPTED_PLATELEGS = new Item(20842, "Corrupted platelegs");
     static final Item CORRUPTED_PLATESKIRT = new Item(20844, "Corrupted plateskirt");
     static final Item CORRUPTED_KITESHIELD = new Item(20846, "Corrupted kiteshield");
+
+    /**
+     * Items the GE doesn't sell, made by using the first input on the second (both used up).
+     * Poisoned fish food has no noted form, so it can't be traded; poison and fish food can.
+     */
+    static Item[] recipe(Item result) {
+        if (result.id == POISONED_FISH_FOOD.id) return new Item[] {POISON, FISH_FOOD};
+        return null;
+    }
 
     /** Needed, not used up (a spade). */
     static Req one(Item item) {
