@@ -1,0 +1,73 @@
+[[File:Corrupted helm chathead.png|left]]
+[[File:Corrupted armour (legs) equipped.png|thumb|160px|A player wearing the Corrupted armour set with platelegs.]]
+[[File:Corrupted armour (skirt) equipped.png|thumb|160px|A player wearing the Corrupted armour set with plateskirt.]]
+'''Corrupted armour''' is a set of [[Members|members-only]] armour introduced during the [[Christmas corrupt cluefest]]. It is obtained by bringing certain sets of items to certain NPCs. Acquiring the armour pieces will consume the items required, at a total cost of {{NoCoins|{{GEP|Bowl of hot water}}+{{GEP|Soft clay}}+{{GEP|Leather boots}}+{{GEP|Pestle and mortar}}+{{GEP|Air rune}}+{{GEP|Acorn}}+{{GEP|Bones}}+{{GEP|Vial}}+{{GEP|Oak logs}}}} coins for the full set.
+
+Corrupted armour requires 1 [[Defence]] to equip and offers stats equivalent to [[iron armour]].
+
+If players were to lose the armour or have missed the event, it can be reclaimed by bringing the required items to the appropriate NPCs.
+
+{{Costume storage|armour case|[[Corrupted armour]] set|set=true}}
+
+==Items required==
+{| class="wikitable lighttable align-center-1"
+! colspan="2" |Item
+!Items needed
+!NPC
+!Location
+|-
+|{{plinkt|Corrupted helm|txt=Helm}}
+|
+*{{plink|Bowl of hot water}}
+*{{plink|Soft clay}}
+*{{plink|Leather boots}}
+|[[Abbot Langley]]
+|[[Edgeville Monastery]]
+|-
+|{{plinkt|Corrupted platebody|txt=Platebody}}
+|
+*{{plink|Pestle and mortar}}
+*{{plink|Air rune}}
+|[[Horvik]]
+|[[Varrock]]
+|-
+|[[File:Corrupted_platelegs.png|link=Corrupted platelegs]] [[File:Corrupted_plateskirt.png|link=Corrupted plateskirt]]||[[Platelegs]] & [[Plateskirt]]
+|
+*{{plink|Acorn}}
+*{{plink|Bones}}
+|[[Louie Legs]]
+|[[Al Kharid]]
+|-
+|{{plinkt|Corrupted kiteshield|txt=Kiteshield}}
+|
+*{{plink|Vial}}
+*{{plink|Oak logs}}
+|[[Phantuwti Fanstuwi Farsight]]
+|[[Seers' Village]]
+|}
+
+==Components and bonuses==
+{{Infotable Bonuses|Corrupted helm|Corrupted platebody|Corrupted platelegs|Corrupted plateskirt|Corrupted kiteshield}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 26 January 2017
+|update = Prayers Scrolls, QoL & a Quest
+|change = The Player-Owned House armour case can now hold Corrupted armour.
+}}
+{{Subject changes footer}}
+
+==Trivia==
+*Corrupted armour resembles a transparent version of the original concept for [[rune armour]]. Rune armour's original colour was purple when first developed but was later changed to teal.
+*The corrupted platebody was discovered prior to the clue being released.{{CiteGeneral|url=https://www.reddit.com/r/2007scape/comments/5jktfe/how_to_obtain_corrupted_platebody/dbgx0dg/
+|title=How to obtain Corrupted platebody|accessdate=2021-09-04|author=Mod Kieren|format=Reddit|archivedate=2021-09-04|archiveurl=https://reldo.runescape.wiki/i/100407}}
+* According the examine texts of the armour set, it was corrupted by the power of the [[Dark Altar]]. However, all five pieces of the set are obtained on the mainland continent, rather than in [[Great Kourend]].
+
+==References==
+{{Reflist}}
+
+{{Clue hunting event rewards}}
+[[Category:Equipment sets]]
+[[Category:Christmas corrupt cluefest]]
+[[Category:Clothing sets]]

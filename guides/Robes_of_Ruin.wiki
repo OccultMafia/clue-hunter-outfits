@@ -1,0 +1,171 @@
+[[File:Robes of Ruin equipped male.png|thumb|130px|A player wearing the robes set]]
+The '''Robes of Ruin''' is a reward received from completing the [[Crack the Clue III]] event. Like the [[Crack the Clue II]] event, this set is available to [[free-to-play]] players.
+
+The set consists of the following:
+* {{plink|Hood of Ruin}}
+* {{plink|Robe top of Ruin}}
+* {{plink|Robe bottom of Ruin}}
+* {{plink|Gloves of Ruin}}
+* {{plink|Socks of Ruin}}
+* {{plink|Cloak of Ruin}}
+* {{plink|Infinite money bag}}
+
+This set, aside from the [[Infinite money bag]], can be stored in the [[magic wardrobe space]] of a [[costume room]] in a [[player-owned house]]. [[Ultimate Ironmen]] will be unable to retrieve individual pieces until the full set is stored. 
+
+==Obtaining the outfit==
+The entire outfit is stored in chests within the basement in [[Varrock]] west bank. To access it, players need to go through two steps: first they must dig on a tile in the [[Lumbridge Swamp]] while carrying a set list of items, and second they must perform a series of emotes in the west bank basement.
+
+===1. Digging in the Lumbridge Swamp===
+Players must dig on a tile just east of the [[Water Altar]] entrance in the [[Lumbridge Swamp]], whilst having the following 28 items in their inventory; it does not matter whether the player is currently equipping any items.
+
+In addition, players can bring more items for convenience, such as teleports to [[Lumbridge]] and [[Varrock]], whilst equipping some of the required items. However, players must drop the additional items and unequip the required items before digging at the indicated spot.
+{| class="wikitable lighttable individual" style="display:inline-block;"
+! colspan="4" |Item
+|-
+|{{plink|Spade}}
+|{{plink|Amulet of defence}}
+|{{plink|Blue dye}}
+|{{plink|Bowl}}
+|-
+|{{plink|Chaos rune}}
+|{{plink|Emerald amulet}}
+|{{plink|Feather}}
+|{{plink|Fire tiara}}
+|-
+|{{plink|Fish food}}
+|{{plink|Hammer}}
+|{{plink|Iron chainbody}}
+|{{plink|Leather cowl}}
+|-
+|{{plink|Mind tiara}}
+|{{plink|Pie shell}}
+|{{plink|Poisoned fish food}}
+|{{plink|Potato}}
+|-
+|{{plink|Purple dye}}
+|{{plink|Raw beef}}
+|{{plink|Raw rat meat}}
+|{{plink|Raw sardine}}
+|-
+|{{plink|Red bead}}
+|{{plink|Redberries}}
+|{{plink|Redberry pie}}
+|{{plink|Shrimps}}
+|-
+|{{plink|Steel arrow|pic=Steel arrow 1}}
+|{{plink|Steel scimitar}}
+|{{plink|Tin ore}}
+|{{plink|Water rune}}
+|}
+{| style="display: inline-block; vertical-align: top;"
+|[[File:Crack the Clue III - dig spot.png|400px|thumb|Players must have all 28 items in the inventory and dig here.]]
+|}
+If the player digs and receives the game message stating "''You've found a new special clue! However, a magical force prevents you from putting this item in your inventory!''", they will have performed this step correctly. It is important to click on "''Continue''" after digging, otherwise the step will not count.
+
+In case nothing interesting happens, go over the items individually and check for possible mix-ups. The following item mix ups, such as the pie shell and pie dish can be easily confused:
+{| class="wikitable" style="text-align-last: left;"
+!Correct{{nbsp}}{{okay}}
+!Incorrect{{nbsp}}{{not okay}}
+|- 
+|{{yes|{{plink|Pie shell}}}}
+|{{no|{{plink|Pie dish}}}}
+|-
+|{{yes|{{plink|Redberry pie}}}}
+|{{no|{{plink|Uncooked berry pie}}}}
+|-
+|{{yes|{{plink|Shrimps}}}}
+|{{no|{{plink|Raw shrimps}}}}
+|-
+|{{yes|{{plink|Leather cowl}}}}
+|{{no|{{plink|Coif}}}}
+|-
+|{{yes|{{plink|Potato}}}}
+|{{no|{{plink|Baked potato}}}}
+|-
+|}
+
+===2. Breaking into the Varrock west bank===
+Next, travel to the [[Varrock west bank]] basement and stand by the vault gates. It does not matter what you have equipped or in your inventory.
+
+Perform the [[emotes]] in the following order: [[Panic]], [[No]], [[Beckon]], [[Laugh]], [[Shrug]], [[Cry]], [[Spin]], [[Yes]], [[Think]], [[Dance]], [[Blow Kiss]], [[Wave]], [[Bow_(emote)|Bow]], [[Panic]], [[Headbang]], [[Jump for Joy]], [[Angry]].
+{| style="display: inline-block;"
+|[[File:Crack the Clue III - reward locations.png|thumb|left|600px|The locations of the specific reward items.]]
+|}
+{| style="display: inline-block; vertical-align: top;"
+|[[File:Crack the Clue III - emote order.png|frame|left|The order of [[emotes]] performed.]]
+|}
+If the player performs the emotes in the correct order, the [[Mysterious Old Man]] will appear and say: "''Well done! It's time to take your reward!''" and teleport the player past the gates.
+
+Here, players can search the chests to obtain all the rewards. If players wish to leave, they must either teleport or perform the aforementioned set of emotes again.  The vault can be entered again later by repeating the performance.
+
+==Alternative ways of obtaining individual pieces==
+Note that the [[robe top of ruin]] can only be obtained from the chests in the [[Varrock]] west bank's basement.
+{| class="wikitable lighttable"
+! style=width:15em | Item
+! style=width:15em | Items needed
+! style=width:30em | Solution
+! style=width:45em | Map
+|-
+|{{plink|Hood of Ruin}}
+|
+*{{plink|Body tiara}}
+*{{plink|Diamond amulet}}
+*{{plink|Bronze platebody}}
+*{{plink|Ornate legs}}
+*{{plink|Leather boots}}
+|Wear the required items and search the wardrobe in the north-western room of [[Draynor Manor]].
+|{{Map|name=Wardrobe|x=3099|y=3373|mtype=pin|align=center}}
+|-
+|{{plink|Robe bottom of Ruin}}
+|
+*{{plink|Tile}}
+*{{plink|Beer}}
+*{{plink|Trout}}
+*{{plink|Pot}}
+*{{plink|Sardine}}
+*{{plink|Potato}}
+*{{plink|Tiara}}
+|Carry only the required items in the inventory, then speak to [[Betty]] in [[Port Sarim]].
+|{{Map|name=Betty|x=3014|y=3259|r=3|mtype=square|align=center}}
+|-
+|{{plink|Gloves of Ruin}}
+|
+*{{plink|Spade}}
+*{{plink|Ornate helm}}
+*{{plink|Grapes}}
+*{{plink|Feather}}
+*{{plink|Air tiara}}
+*{{plink|Law rune}}
+*{{plink|Needle}}
+*{{plink|Shears}}
+|Carry only the required items in the inventory, then dig near the central entrance of the [[Escape Caves]].
+|[[File:Gloves of Ruin - dig location.png|thumb|500px|center|Dig two tiles east and one tile north from the blood rune spawn by the central entrance of the [[Escape Caves]].]]
+|-
+|{{plink|Socks of Ruin}}
+|
+*None
+|Perform the following emotes in order between the [[Gate of War|Gates of War]] in the [[Stronghold of Security]], as seen in the map on the right:
+[[Laugh]] → [[Bow (emote)|Bow]] → [[Jump for Joy]] → [[Spin]] → [[Panic]] → [[Yawn]] → [[Think]] → [[Raspberry]]
+
+Then search the [[Gift of Peace]].
+|{{Map:Crack the Clue III - Socks of Ruin solution}}
+|-
+|{{plink|Cloak of Ruin}}
+|
+*{{plink|Spade}}
+|Perform the following emotes in order in areas between the [[Bandit Camp mine]] and the [[Eastern Ruins]], then dig in a spot near the entrance to the [[Wilderness God Wars Dungeon]], as seen in the map on the right:
+[[Spin]] → [[Jump for Joy]] → [[Spin]] → [[Jump for Joy]] → [[Dig]]
+
+For detailed tile markers, click this button:
+{{Tile markers button|Module:Tile markers/Cloak of Ruin.json}}
+|{{Map:Crack the Clue III - Cloak of Ruin solution}}
+|}
+
+==Gallery==
+<gallery mode="packed" heights="200" style="text-align:left">
+Robes of Ruin concept art.jpg|Concept art of the Robes of Ruin, by [[Mod Jerv]].
+</gallery>
+
+{{Clue hunting event rewards}}
+[[Category:Clothing sets]]
+[[Category:Crack the Clue III]]

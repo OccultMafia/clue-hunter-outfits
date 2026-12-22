@@ -1,0 +1,79 @@
+[[File:Clue hunter outfit equipped.png|thumb|300x300px|A player wearing the Clue hunter outfit]]
+The '''Clue hunter outfit''' is a members-only reward received from completing the first [[Crack the Clue!]] event, introduced during the summer of [[2016]]. It is still obtainable to new players outside of the event. The costume provides stats identical to [[leather armour]], and all pieces of the outfit - except the [[Helm of Raedwald]] - are additionally considered [[warm clothing]]. Because the outfit can be easily and freely obtained, it is commonly worn by players within the [[Wintertodt]].
+
+While the outfit consists of six pieces, the helm is stored separately in the [[armour case space|armour case]] of a [[costume room]], with the rest of the pieces being stored together.
+
+If a piece is [[Destroy|destroyed]], it can be re-obtained in the same way it first was obtained.
+
+The Clue hunter outfit consists of the following:
+*{{plink|Helm of Raedwald}}
+*{{plink|Clue hunter garb}}
+*{{plink|Clue hunter trousers}}
+*{{plink|Clue hunter gloves}}
+*{{plink|Clue hunter boots}}
+*{{plink|Clue hunter cloak}}
+
+==Obtaining the outfit==
+Players must travel to specific locations for each piece of the outfit.
+
+{| class="wikitable lighttable"
+!Image
+!Items
+!Items needed
+!Location
+!Map
+|-
+|[[File:Crack the Clue! - Week 1 map.png|center|300px]]
+|{{plink|Clue hunter gloves}}
+{{plink|Clue hunter boots}}
+|
+*{{plink|Spade}}
+|Dig next to an oak tree south-west of the [[Fishing Guild]], just north of [[East Ardougne]].
+|{{Map|x=2579|y=3378|mtype=pin|width=200|height=200|zoom=1|title=Gloves and Boots}}
+|-
+|[[File:Crack the Clue! - Week 2 map.png|center|300px]]
+|{{plink|Clue hunter garb}}
+|
+*{{plink|Spade}}
+|Dig just north-east of the [[Shayzien]] East [[Lovakengj Minecart Network|minecart station]] (located north of [[Shayzia Ruin]], east of [[Combat Ring (Shayzien)]], and far south-east of fairy ring {{Fairycode|DJR}})
+|{{Map|x=1595|y=3628|mtype=pin|width=200|height=200|zoom=1|title=Garb}}
+|-
+|[[File:Crack the Clue! - Week 3 map.png|center|300px]]
+|{{plink|Clue hunter trousers}}
+|
+*{{plink|Spade}}
+|Dig near the entrance to the [[Pothole Dungeon]] north of [[Tai Bwo Wannai]].
+|{{Map|x=2819|y=3126|mtype=pin|width=200|height=200|zoom=1|title=Trousers}}
+|-
+|[[File:Crack the Clue! - Week 4 map.png|center|300px]]
+|{{plink|Clue hunter cloak}}
+|
+*{{plink|Spade}}
+|Dig between two willow trees south-east of [[Yanille]], on the daisy by the leftmost tree.
+|{{Map|x=2614|y=3065|mtype=pin|width=200|height=200|zoom=1|title=Cloak}}
+|-
+|[[File:Crack the Clue! - Helm of Raedwald map.png|center|300px]]
+|{{plink|Helm of Raedwald}}
+|
+*{{plink|Spade}}
+*{{plink|Nature rune}}
+*{{plink|Leather boots}}
+*{{plink|Superantipoison(1)}}
+|Dig near the [[iron rocks]] by the cave entrance east of the [[Clock Tower (building)|Clock Tower]].
+|{{Map|x=2590|y=3231|mtype=pin|width=200|height=200|zoom=1|title=Helm of Raedwald}}
+|}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes 
+|date = 14 July 2016
+|update = Hidey Holes & Miniquests
+|change = * The clue hunter outfit can no longer be taken to Entrana.
+* Free to play players can no longer obtain the clue hunter outfit, as it is a member's item.
+}}
+{{Subject changes footer}}
+
+{{Clue hunting event rewards}}
+[[Category:Warm clothing]]
+[[Category:Clothing sets]]
+[[Category:Crack the Clue!]]

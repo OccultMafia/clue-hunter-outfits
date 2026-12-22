@@ -1,0 +1,63 @@
+[[File:Ornate armour equipped male.png|right|300x300px|]]
+[[File:Ornate armour equipped female.png|right|300x300px|]]
+'''Ornate armour''' is a reward received from completing the [[Crack the Clue II]] event, introduced during the [[2019 Birthday event]]. In contrast to the rewards from the first [[Crack the Clue]] event, this set is available to [[free-to-play]] players. The costume provides bonuses identical to various [[leather armour|leather]] and [[Iron armour|iron]] items.
+
+The Ornate armour consists of the following:
+*{{plink|Ornate helm}}
+*{{plink|Ornate top}}
+*{{plink|Ornate legs}}
+*{{plink|Ornate gloves}}
+*{{plink|Ornate boots}}
+*{{plink|Ornate cape}}
+
+This set can be stored in the [[armour case space]] of a [[costume room]] in a [[player-owned house]]. [[Ultimate Ironmen]] will be unable to retrieve individual pieces until the full set is stored.
+
+==Obtaining the outfit==
+Players must travel to specific locations for each piece of the outfit.
+
+{| class="wikitable lighttable"
+!Image
+!Item
+!Items needed
+!Solution
+|-
+|[[File:Crack the Clue II - Week 1 map.png|center|300px]]
+|{{plink|Ornate gloves}} & {{plink|Ornate boots}}
+|
+*{{plink|Spade}}
+*{{plink|Pie dish}}
+|Dig south-east of [[Rimmington]] near [[Skippy]].
+|-
+|[[File:Crack the Clue II - Week 2 map.png|center|300px]]
+|{{plink|Ornate legs}}
+|
+*{{plink|Spade}}
+*{{plink|Raw herring}}
+|Dig by the [[Air Altar]] entrance south of [[Falador]].
+|-
+|[[File:Crack the Clue II - Week 3 map.png|center|300px]]
+|{{plink|Ornate top}}
+|
+*None
+|Perform the [[Shrug]] and [[Cheer]] [[emotes]] in succession east of the [[Black Knights' Fortress (location)|Black Knights' Fortress]].
+|-
+|[[File:Crack the Clue II - Week 4 map.png|center|300px]]
+|{{plink|Ornate cape}}
+|
+*{{plink|Spade}}
+*{{plink|Goblin mail}}
+|Dig by the entrance to the [[Chaos Temple (Wilderness)|Chaos Temple]] in the [[Wilderness]].
+|-
+|[[File:Crack the Clue II - ornate helm map.png|center|300px]]
+|{{plink|Ornate helm}}
+|Players ''must'' have nothing equipped or in their inventory besides:
+*{{plink|Plain pizza}} (or [[uncooked pizza]])
+*{{plink|Wooden shield}}
+*{{plink|Cheese}}
+The wooden shield must be equipped to claim the ornate helm.
+|Perform the [[Bow (emote)|Bow]], [[Yes]], and [[Clap]] [[emotes]] in succession between some trees south of [[Varrock]], east of the stone circle.
+|}
+
+{{Clue hunting event rewards}}
+[[Category:Clothing sets]]
+[[Category:Crack the Clue II]]

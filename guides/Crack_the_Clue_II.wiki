@@ -1,0 +1,125 @@
+{{Otheruses|the second Crack the Clue event|the third event|Crack the Clue III}}
+[[File:Clue scroll detail.png|right|130px]]
+'''Crack the Clue II''' is a clue-seeker event which was officially announced after the 6th birthday stream on [[22 February]] [[2019]]. It is a sequel to the original [[Crack the Clue]] event, and will similarly stay in the game indefinitely.
+
+{{cquote2|Similar to the last clue-seeker event, over the course of the next couple of weeks we will be releasing hints to help Crack the Clue. These clues will be solvable in game allowing you to unlock a piece of a brand-new set of cosmetic gear!
+
+
+Once all clues have been released, the information they provide can be combined to create an especially challenging mystery. The first player to successfully solve it will be forever commemorated in the game. All players who are able to complete the clue will also receive the final piece of equipment to complete the set!|Newspost announcing the event}}
+
+Completion of each clue will grant players pieces of the [[ornate armour]].
+
+==Week 1==
+The first clue was released on [[22 February]] [[2019]]:
+[[File:Crack the Clue II - Week 1 clue.png|centre|400px]]
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view solution
+|-
+|
+The map leads the player by the sea south-east of [[Rimmington]] and just north-west of the chapel. A [[spade]] and a [[pie dish]] are required to obtain the items.
+
+[[File:Crack the Clue II - Week 1 map.png|centre|400px]]
+|}
+
+Solving this clue will grant the player a pair of [[ornate gloves]] and [[ornate boots]].
+
+==Week 2==
+The second clue was released on [[28 February]] [[2019]]:
+[[File:Crack the Clue II - Week 2 clue.png|center|400px]]
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view solution
+|-
+|
+The map leads the player by the entrance to the [[Air Altar]] south of [[Falador]]. A [[spade]] and a [[raw herring]] are required to obtain the items.
+
+[[File:Crack the Clue II - Week 2 map.png|centre|400px]]
+|}
+
+Solving this clue will grant the player a pair of [[ornate legs]].
+
+==Week 3==
+The third clue was released on [[8 March]] [[2019]]:
+[[File:Crack the Clue II - Week 3 clue.png|center|400px]]
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view solution
+|-
+|
+The map leads the player east of the [[Black Knights' Fortress (location)|Black Knights' Fortress]]. Players must perform the [[shrug]] and [[cheer]] [[emotes]] in succession; no items are needed.
+
+[[File:Crack the Clue II - Week 3 map.png|centre|400px]]
+|}
+
+Solving this clue will grant the player an [[ornate top]].
+
+==Week 4==
+The fourth clue was released on [[14 March]] [[2019]]:
+[[File:Crack the Clue II - Week 4 clue.png|center|400px]]
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view solution
+|-
+|
+The map leads the player just outside the [[Chaos Temple (Wilderness)|Chaos Temple]] in the [[Wilderness]]. A [[spade]] and a [[goblin mail]] are required to obtain the items.
+
+[[File:Crack the Clue II - Week 4 map.png|centre|400px]]
+|}
+Solving this clue will grant the player an [[ornate cape]].
+
+==Final clue==
+The final clue is solved by combining elements from the previous four clues.
+
+In-game riddles, revealed from the previous four clues,{{CiteTwitter|author=Mod Mat K|url=https://twitter.com/RealMatK/status/1225178423796125699|date=5 February 2020|archiveurl=https://reldo.runescape.wiki/i/106980|archivedate=5 September 2020}} include performing certain [[emotes]] in succession while being next to various NPCs.
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view the NPCs that need to be talked to and the clues they will give.
+|-
+|
+The  [[Bow (emote)|bow]], [[yes]] and [[clap]] [[emotes]] need to be performed next to these NPCs for them to give their clues.
+*[[Sir Tiffy Cashien]]: "Ah, you must be one of us. I must share this information with you: {{Colour|#990000|40,41;1,6;49;12;1,2;37,41;45;89,75;16,20;103}}"
+*[[Cook (Jolly Boar Inn)|Cook]] in the [[Jolly Boar Inn]]: "{{Colour|#990000|342, null:305, 56.}} You do not know me."
+*Westernmost banker in the western [[Falador]] bank: "Stop it, don't be so obvious. In the mysterious tongue, remember: {{Colour|#990000|O ocaaaa acac acaaaa acabac cacac acaaaa acabca aa aacac ocach acaj cachba aaj cach.}}"
+*[[Captain Dalbur]]: "You have come to the right place. At the centre I must go, 5 paces towards the circle of stone, then one more to the city of kings and find the treasure of my kins."
+|}
+
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view solution
+|-
+|
+Solving the riddles will reveal that the player must perform the [[Bow (emote)|bow]], [[yes]] and [[clap]] [[emotes]] in succession between some trees south of [[Varrock]], east of the stone circle. They also must have nothing equipped and only have a [[plain pizza]], a [[wooden shield]] and [[cheese]] in their inventory.
+[[File:Crack the Clue II - ornate helm map.png|centre|400px]]
+|}
+
+Solving this clue will grant the player the [[ornate helm]]. If the correct conditions are met, the [[Mysterious Old Man]] will appear, telling the player "Here, take this. But tell no one I was here." Otherwise, he will appear and tell the player "I'm sorry, but you are no use to me."
+
+==Teaser==
+[[File:Crack the Clue II - teaser.png|thumb|230px|The teaser shown at the end of the email.]]
+The event was first teased via a player's Old School Monthly Retrospective email (if they've opted in via "Email and Communication Preferences" in the Account Settings on the website).
+
+{| class="mw-collapsible mw-collapsed"
+! Click "show" to view the meaning of this clue
+|-
+|
+When all of the pieces were correctly placed, it made the image "22nd". <!--https://i.imgur.com/RPG1BWP.png--> In addition, if a player attempted to view the image directly (ex. by using the inspect element function on various browsers), the file was revealed to be named "CtC2teaser2.png"
+|}
+
+The event was also confirmed via the notes for Version 177.3.2 of [[Old School RuneScape Mobile]] on the App Store:
+
+{{cquote2|Join thousands of players attempting to unearth the hidden treasure scattered across Gielinor. The first person to solve all 5 clues will earn a special in-game reward. Be sure to keep an eye on our social media channels for the weekly clues!}}
+
+=="Leaked" clues==
+[[File:Crack the Clue II - false week 2 clue.png|thumb|230px|The false clue.]]
+During the birthday stream on 22 February, players discovered the first clue via url guessing and successfully solved the clue before the event was officially announced.
+
+On 26 February, players discovered the second clue using the same method, but was not successfully solved by anyone. When asked about the clue in the weekly Q&A the next day, Mod Mat K stated that players would know it was not a real clue had they actually solved it, intending to mislead players who attempted to prematurely obtain the real clue:
+
+{{cquote2|What you needed to do, is you needed to take this probability calculation and put it into the right distribution, which is the Poisson distribution, which, as we all know, is French for fish. Anyway, you'd come out with an RGB code, which was red. And the solution is a red fish. A red herring. And you guys couldn't even get that, and you think you're gonna solve Crack the Clue? I don't think so!|Mod Mat K}}
+
+==References==
+{{Reflist}}
+
+{{Events}}
+[[Category:Crack the Clue II| ]]
