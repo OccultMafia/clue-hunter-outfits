@@ -58,11 +58,11 @@ enum OutfitSet {
     ORNATE("Ornate armour", "Ornate_armour.wiki",
             pieces(Items.ORNATE_HELM, Items.ORNATE_TOP, Items.ORNATE_LEGS, Items.ORNATE_GLOVES,
                     Items.ORNATE_BOOTS, Items.ORNATE_CAPE),
-            Step.dig("ornate-gloves", 2984, 3194, 0).radius(3)
+            Step.dig("ornate-gloves", 2985, 3192, 0)
                     .carry(Items.PIE_DISH)
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Draynor Village"))
                     .pieces(Items.ORNATE_GLOVES, Items.ORNATE_BOOTS)
-                    .note("South-east of Rimmington near Skippy; estimate"),
+                    .note("2985,3192 south-east of Rimmington near Skippy (confirmed in game)"),
             Step.dig("ornate-legs", 2989, 3292, 0).radius(3)
                     .carry(Items.RAW_HERRING)
                     .tele(Tele.tab(Items.FALADOR_TAB))
@@ -79,19 +79,12 @@ enum OutfitSet {
                     .exit(Tele.worn(Items.wealth(), EquipmentInventorySlot.RING, "Grand Exchange"))
                     .pieces(Items.ORNATE_CAPE)
                     .note("Chaos Temple entrance, Wilderness level 11-12 (temple at 3240,3608); estimate"),
-            Step.emotes("ornate-helm", 3254, 3354, 0, "Bow", "Yes", "Clap").radius(2).exact()
-                    .carry(Items.PLAIN_PIZZA, Items.CHEESE)
-                    .wear(Items.one(Items.WOODEN_SHIELD))
+            Step.emotes("ornate-helm", 3246, 3362, 0, "Bow", "Yes", "Clap").exact()
+                    .carry(Items.PLAIN_PIZZA, Items.CHEESE, Items.WOODEN_SHIELD)
                     .tele(Tele.tab(Items.VARROCK_TAB))
                     .fail("no use to me")
                     .pieces(Items.ORNATE_HELM)
-                    .variant(Step.emotes("ornate-helm", 3254, 3354, 0, "Bow", "Yes", "Clap").radius(2).exact()
-                            .carry(Items.PLAIN_PIZZA, Items.CHEESE, Items.WOODEN_SHIELD)
-                            .tele(Tele.tab(Items.VARROCK_TAB))
-                            .fail("no use to me")
-                            .pieces(Items.ORNATE_HELM)
-                            .note("Variant: shield carried, nothing worn (Crack the Clue II page)"))
-                    .note("Between trees south of Varrock, east of the stone circle; shield worn (Ornate armour page); estimate")),
+                    .note("3246,3362 south of Varrock (from the user); only pizza, cheese and the wooden shield carried, nothing worn")),
 
     CLUE_HUNTER("Clue hunter outfit", "Clue_hunter_outfit.wiki",
             pieces(Items.HELM_OF_RAEDWALD, Items.CLUE_HUNTER_GARB, Items.CLUE_HUNTER_TROUSERS,
