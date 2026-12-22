@@ -45,7 +45,7 @@ enum OutfitSet {
                     .tele(Tele.tab(Items.LUMBRIDGE_TAB))
                     .success("You've found a new special clue")
                     .note("3190,3165: east of the Water Altar ruins, between a square rock and a fallen log (confirmed in game); then Continue the dialogue"),
-            Step.vault("ruin-vault", 3190, 9834, 0, "Panic", "No", "Beckon", "Laugh", "Shrug", "Cry", "Spin",
+            Step.vault("ruin-vault", 3191, 9825, 0, "Panic", "No", "Beckon", "Laugh", "Shrug", "Cry", "Spin",
                     "Yes", "Think", "Dance", "Blow Kiss", "Wave", "Bow", "Panic", "Headbang", "Jump for Joy", "Angry")
                     .after("ruin-dig")
                     .bankAfterTeleport()
@@ -53,7 +53,7 @@ enum OutfitSet {
                     .success("It's time to take your reward")
                     .pieces(Items.HOOD_OF_RUIN, Items.ROBE_TOP_OF_RUIN, Items.ROBE_BOTTOM_OF_RUIN, Items.GLOVES_OF_RUIN,
                             Items.SOCKS_OF_RUIN, Items.CLOAK_OF_RUIN, Items.INFINITE_MONEY_BAG)
-                    .note("By the vault gates, Varrock west bank basement; tile is an estimate")),
+                    .note("3191,9825 by the vault gates, Varrock west bank basement (confirmed by the user)")),
 
     ORNATE("Ornate armour", "Ornate_armour.wiki",
             pieces(Items.ORNATE_HELM, Items.ORNATE_TOP, Items.ORNATE_LEGS, Items.ORNATE_GLOVES,
