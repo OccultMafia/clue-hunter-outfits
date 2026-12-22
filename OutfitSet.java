@@ -89,27 +89,30 @@ enum OutfitSet {
     CLUE_HUNTER("Clue hunter outfit", "Clue_hunter_outfit.wiki",
             pieces(Items.HELM_OF_RAEDWALD, Items.CLUE_HUNTER_GARB, Items.CLUE_HUNTER_TROUSERS,
                     Items.CLUE_HUNTER_GLOVES, Items.CLUE_HUNTER_BOOTS, Items.CLUE_HUNTER_CLOAK),
-            Step.dig("ch-gloves", 2579, 3378, 0).radius(2)
+            Step.dig("ch-gloves", 2579, 3378, 0).radius(0)
                     .tele(Tele.worn(Items.skills(), EquipmentInventorySlot.AMULET, "Fishing Guild"))
                     .pieces(Items.CLUE_HUNTER_GLOVES, Items.CLUE_HUNTER_BOOTS)
-                    .note("2 S, 1 W of the oak's SW corner, SW of the Fishing Guild (pin 2579,3378)"),
-            Step.dig("ch-garb", 1595, 3628, 0).radius(2)
-                    .tele(Tele.tab(Items.KOUREND_TAB))
+                    .note("SW of the Fishing Guild (confirmed 2579,3378)"),
+            // No Kourend castle tab (needs Client of Kourend): glory to Draynor, then the walker
+            // sails with Veos from Port Sarim.
+            Step.dig("ch-garb", 1595, 3628, 0).radius(0)
+                    .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Draynor Village"))
                     .pieces(Items.CLUE_HUNTER_GARB)
-                    .note("NE of Shayzien East minecart station (pin 1595,3628)"),
-            Step.dig("ch-trousers", 2819, 3126, 0).radius(2)
-                    .tele(Tele.tab(Items.TAI_BWO_WANNAI_SCROLL, "Teleport"))
+                    .note("NE of Shayzien East minecart station (confirmed 1595,3628)"),
+            // The Tai Bwo Wannai scroll doesn't work: glory to Karamja (Brimhaven), then walk west.
+            Step.dig("ch-trousers", 2819, 3126, 0).radius(0)
+                    .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Karamja"))
                     .pieces(Items.CLUE_HUNTER_TROUSERS)
-                    .note("Pothole Dungeon entrance, N of Tai Bwo Wannai (pin 2819,3126)"),
-            Step.dig("ch-cloak", 2614, 3065, 0).radius(2)
+                    .note("Pothole Dungeon entrance, N of Tai Bwo Wannai (confirmed 2819,3126)"),
+            Step.dig("ch-cloak", 2614, 3065, 0).radius(0)
                     .tele(Tele.tab(Items.WATCHTOWER_TAB, "Yanille"))
                     .pieces(Items.CLUE_HUNTER_CLOAK)
-                    .note("Daisy by the left willow SE of Yanille (pin 2614,3065)"),
-            Step.dig("ch-helm", 2590, 3231, 0).radius(2)
+                    .note("SE of Yanille (confirmed 2614,3065)"),
+            Step.dig("ch-helm", 2590, 3231, 0).radius(0)
                     .carry(Items.NATURE_RUNE, Items.LEATHER_BOOTS, Items.SUPERANTIPOISON_1)
                     .tele(Tele.tab(Items.ARDOUGNE_TAB))
                     .pieces(Items.HELM_OF_RAEDWALD)
-                    .note("Between the iron rocks by the cave E of the Clock Tower (pin 2590,3231)"));
+                    .note("E of the Clock Tower (confirmed 2590,3231)"));
 
     final String title;
     final String guide;
