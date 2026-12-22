@@ -63,11 +63,11 @@ enum OutfitSet {
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Draynor Village"))
                     .pieces(Items.ORNATE_GLOVES, Items.ORNATE_BOOTS)
                     .note("2977,3194 near Skippy, SE of Rimmington (from the user; 2985,3192 also worked once)"),
-            Step.dig("ornate-legs", 2989, 3291, 0)
+            Step.dig("ornate-legs", 2991, 3295, 0)
                     .carry(Items.RAW_HERRING)
                     .tele(Tele.tab(Items.FALADOR_TAB))
                     .pieces(Items.ORNATE_LEGS)
-                    .note("2989,3291 east of the Air Altar ruins (confirmed in game)"),
+                    .note("2991,3295 east of the Air Altar ruins (from the user; 2989,3291 also worked once)"),
             Step.emotes("ornate-top", 3034, 3518, 0, "Shrug", "Cheer")
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Edgeville"))
                     .pieces(Items.ORNATE_TOP)
