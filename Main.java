@@ -25,7 +25,7 @@ import net.runelite.client.ui.NavigationButton;
 import org.pureapps.api.scripts.Script;
 import org.pureapps.api.scripts.ScriptManifest;
 
-@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.11",
+@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.12",
         description = "Buys the items and teleports for the clue event sets (Clue hunter, Ornate, Robes of Ruin, "
                 + "Corrupted) and gets every piece. Needs Trusted mode and a members world.")
 public class Main extends Script implements CluePanel.Controller, Runner.Reporter {
@@ -42,6 +42,8 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
     private final Random random = new Random();
     private final Deque<OutfitSet> queue = new ArrayDeque<>();
     private final Set<String> flags = new HashSet<>();
+    private final Set<Integer> seen = new HashSet<>();
+    private int seenSaved;
     private boolean flagsLoaded;
     private Runner runner;
     private boolean running;
@@ -83,6 +85,7 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
             loadFlags();
         }
         if (tick % 3 == 0) publish();
+        if (flagsLoaded && seen.size() != seenSaved) saveSeen();
         noticeDoneSteps();
         if (!running || (runner != null && runner.isPaused())) {
             bridge.progress(); // idle or paused on purpose: not stuck
@@ -101,7 +104,7 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
                 return;
             }
             log("Next set: {}", next.title);
-            runner = new Runner(api, next, flags, this, random);
+            runner = new Runner(api, next, flags, seen, this, random);
         }
         runner.tick();
         status(runner.set.title + ": " + runner.status());
@@ -241,7 +244,11 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
         for (OutfitSet s : OutfitSet.values()) {
             int n = 0;
             for (Item p : s.pieces) {
-                if (api.inventory.contains(p.id) || api.equipment.isEquipped(p.id) || api.bank.cachedQuantity(p.id) > 0) n++;
+                if (api.inventory.contains(p.id) || api.equipment.isEquipped(p.id) || api.bank.cachedQuantity(p.id) > 0
+                        || (api.bank.isOpen() && api.bank.contains(p.id))) {
+                    seen.add(p.id);
+                }
+                if (seen.contains(p.id)) n++;
             }
             owned.put(s, api.bank.isCached() ? n + "/" + s.pieces.size() : "?/" + s.pieces.size());
         }
@@ -302,6 +309,25 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
         String v = configManager.getConfiguration(GROUP, "flags-" + client.getAccountHash());
         if (v != null && !v.isEmpty()) flags.addAll(Arrays.asList(v.split(",")));
         if (!flags.isEmpty()) log("Remembered steps: {}", flags);
+        String p = configManager.getConfiguration(GROUP, "pieces-" + client.getAccountHash());
+        if (p != null && !p.isEmpty()) {
+            for (String id : p.split(",")) {
+                try {
+                    seen.add(Integer.parseInt(id.trim()));
+                } catch (NumberFormatException ignored) {
+                    // a damaged entry
+                }
+            }
+        }
+        seenSaved = seen.size();
+    }
+
+    private void saveSeen() {
+        if (client.getAccountHash() == -1) return;
+        List<String> ids = new ArrayList<>();
+        for (int id : seen) ids.add(Integer.toString(id));
+        configManager.setConfiguration(GROUP, "pieces-" + client.getAccountHash(), String.join(",", ids));
+        seenSaved = seen.size();
     }
 
     private void saveFlags() {

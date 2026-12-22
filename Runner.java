@@ -49,6 +49,7 @@ final class Runner {
     private final Api api;
     final OutfitSet set;
     private final Set<String> flags;
+    private final Set<Integer> seen;
     private final Reporter out;
     private final Random random;
     private final Set<String> skipped = new HashSet<>();
@@ -91,10 +92,11 @@ final class Runner {
     private String status = "Starting";
     private String problem;
 
-    Runner(Api api, OutfitSet set, Set<String> flags, Reporter out, Random random) {
+    Runner(Api api, OutfitSet set, Set<String> flags, Set<Integer> seen, Reporter out, Random random) {
         this.api = api;
         this.set = set;
         this.flags = flags;
+        this.seen = seen;
         this.out = out;
         this.random = random;
     }
@@ -1037,8 +1039,16 @@ final class Runner {
         return extra.isEmpty() ? null : extra.toString();
     }
 
+    /**
+     * A piece seen anywhere (inventory, worn, bank) is remembered in {@code seen}: the bank cache
+     * can miss a piece deposited while the bank was already open, and a step must never be redone
+     * for a piece the account already has.
+     */
     boolean owns(int id) {
-        return api.inventory.contains(id) || api.equipment.isEquipped(id) || api.bank.cachedQuantity(id) > 0;
+        boolean live = api.inventory.contains(id) || api.equipment.isEquipped(id) || api.bank.cachedQuantity(id) > 0
+                || (api.bank.isOpen() && api.bank.contains(id));
+        if (live) seen.add(id);
+        return live || seen.contains(id);
     }
 
     /** How many of r are owned anywhere, GE offers' bought items included. */
