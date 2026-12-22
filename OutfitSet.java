@@ -68,10 +68,10 @@ enum OutfitSet {
                     .tele(Tele.tab(Items.FALADOR_TAB))
                     .pieces(Items.ORNATE_LEGS)
                     .note("2989,3291 east of the Air Altar ruins (confirmed in game)"),
-            Step.emotes("ornate-top", 3035, 3518, 0, "Shrug", "Cheer").radius(1)
+            Step.emotes("ornate-top", 3034, 3518, 0, "Shrug", "Cheer")
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Edgeville"))
                     .pieces(Items.ORNATE_TOP)
-                    .note("East of the Black Knights' Fortress (wiki square 3035,3518 r1.5)"),
+                    .note("3034,3518 east of the Black Knights' Fortress (from the user)"),
             Step.dig("ornate-cape", 3235, 3631, 0).wilderness()
                     .carry(Items.GOBLIN_MAIL)
                     .wear(Items.wealth())
