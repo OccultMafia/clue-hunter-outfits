@@ -60,7 +60,7 @@ enum OutfitSet {
                     Items.ORNATE_BOOTS, Items.ORNATE_CAPE),
             Step.dig("ornate-gloves", 2984, 3194, 0).radius(3)
                     .carry(Items.PIE_DISH)
-                    .tele(Tele.tab(Items.RIMMINGTON_TAB))
+                    .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Draynor Village"))
                     .pieces(Items.ORNATE_GLOVES, Items.ORNATE_BOOTS)
                     .note("South-east of Rimmington near Skippy; estimate"),
             Step.dig("ornate-legs", 2989, 3292, 0).radius(3)
