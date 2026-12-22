@@ -26,6 +26,8 @@ final class Shopping {
     private final Supplier<Map<Req, Integer>> shortfall;
     private final Map<Integer, Integer> bumps = new HashMap<>();
     private final Map<Integer, Integer> offerSince = new HashMap<>();
+    private final Map<Integer, Integer> lastBuy = new HashMap<>();
+    private final Map<Integer, Integer> buyTries = new HashMap<>();
     private int tick;
     private boolean coinsTaken;
     private boolean bankChecked;
@@ -49,7 +51,8 @@ final class Shopping {
 
     /** Nothing left to buy, no offers out, and the bank seen since the last collect. */
     boolean isDone() {
-        return problem == null && bankChecked && activeOffers() == 0 && shortfall.get().isEmpty();
+        return problem == null && bankChecked && activeOffers() == 0 && !api.ge.hasCompletedOffers()
+                && shortfall.get().isEmpty();
     }
 
     void tick() {
@@ -107,22 +110,32 @@ final class Shopping {
         if (stale != -1) {
             GrandExchangeOffer o = api.client.getGrandExchangeOffers()[stale];
             int id = o.getItemId();
-            int b = bumps.merge(id, 1, Integer::sum);
-            if (b > MAX_BUMPS) {
+            if (bumps.getOrDefault(id, 0) >= MAX_BUMPS) {
                 problem = "Offer for item " + id + " won't fill even at a much higher price";
                 return;
             }
-            log.accept("Offer for item " + id + " unfilled for a minute, aborting to re-buy higher (raise " + b + ")");
-            if (openGe()) api.ge.abort(stale);
-            offerSince.remove(stale);
+            if (openGe() && api.ge.abort(stale)) {
+                int b = bumps.merge(id, 1, Integer::sum);
+                log.accept("Offer for item " + id + " unfilled for a minute, aborted to re-buy higher (raise " + b + ")");
+                offerSince.remove(stale);
+            }
             return;
         }
 
         for (Map.Entry<Req, Integer> e : todo.entrySet()) {
             Req r = e.getKey();
-            if (hasOffer(r.buy.id)) continue;
+            if (hasOffer(r.buy.id)) {
+                buyTries.remove(r.buy.id);
+                continue;
+            }
+            if (tick - lastBuy.getOrDefault(r.buy.id, -100) < 8) continue; // the offer may not show yet
             if (api.ge.freeSlots() == 0) break;
             if (!openGe()) return;
+            if (buyTries.merge(r.buy.id, 1, Integer::sum) > 3) {
+                problem = "No GE offer for " + r.buy.name + " appeared after 3 tries (not tradeable, or wrong name?)";
+                return;
+            }
+            lastBuy.put(r.buy.id, tick);
             int price = price(r.buy.id);
             status = "Buying " + e.getValue() + "x " + r.buy.name;
             log.accept("Buy " + e.getValue() + "x " + r.buy.name + " at " + price);

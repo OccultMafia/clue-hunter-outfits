@@ -1,4 +1,5 @@
 import net.runelite.api.EquipmentInventorySlot;
+import net.runelite.api.coords.WorldPoint;
 
 /**
  * A teleport a step uses. Worn ({@code slot} set): the equipment slot's menu action, e.g. a ring
@@ -10,6 +11,8 @@ final class Tele {
     final EquipmentInventorySlot slot;
     final String action;
     final String[] answers;
+    /** Skip this teleport when the player is already within 25 tiles of here (e.g. the GE for a ring of wealth). */
+    WorldPoint near;
 
     private Tele(Req item, EquipmentInventorySlot slot, String action, String... answers) {
         this.item = item;
@@ -30,6 +33,11 @@ final class Tele {
     /** Jewellery worn in {@code slot}, teleported with its equipment menu action. */
     static Tele worn(Req item, EquipmentInventorySlot slot, String action, String... answers) {
         return new Tele(item, slot, action, answers);
+    }
+
+    Tele near(WorldPoint p) {
+        near = p;
+        return this;
     }
 
     boolean isWorn() {

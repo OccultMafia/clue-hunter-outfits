@@ -2,6 +2,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import net.runelite.api.EquipmentInventorySlot;
+import net.runelite.api.coords.WorldPoint;
 
 /** The four sets, from the saved wiki pages in guides/. */
 enum OutfitSet {
@@ -48,7 +49,7 @@ enum OutfitSet {
                     "Yes", "Think", "Dance", "Blow Kiss", "Wave", "Bow", "Panic", "Headbang", "Jump for Joy", "Angry")
                     .after("ruin-dig")
                     .bankAfterTeleport()
-                    .tele(Tele.worn(Items.wealth(), EquipmentInventorySlot.RING, "Grand Exchange"))
+                    .tele(Tele.worn(Items.wealth(), EquipmentInventorySlot.RING, "Grand Exchange").near(new WorldPoint(3164, 3487, 0)))
                     .success("It's time to take your reward")
                     .pieces(Items.HOOD_OF_RUIN, Items.ROBE_TOP_OF_RUIN, Items.ROBE_BOTTOM_OF_RUIN, Items.GLOVES_OF_RUIN,
                             Items.SOCKS_OF_RUIN, Items.CLOAK_OF_RUIN, Items.INFINITE_MONEY_BAG)

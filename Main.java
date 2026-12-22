@@ -14,6 +14,7 @@ import java.util.Random;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.GameState;
 import net.runelite.api.WorldType;
 import net.runelite.api.events.ChatMessage;
@@ -24,7 +25,7 @@ import net.runelite.client.ui.NavigationButton;
 import org.pureapps.api.scripts.Script;
 import org.pureapps.api.scripts.ScriptManifest;
 
-@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.0",
+@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.1",
         description = "Buys the items and teleports for the clue event sets (Clue hunter, Ornate, Robes of Ruin, "
                 + "Corrupted) and gets every piece. Needs Trusted mode and a members world.")
 public class Main extends Script implements CluePanel.Controller, Runner.Reporter {
@@ -118,7 +119,10 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
 
     @Subscribe
     public void onChatMessage(ChatMessage e) {
-        if (runner != null) runner.onMessage(e.getMessage());
+        ChatMessageType t = e.getType();
+        boolean game = t == ChatMessageType.GAMEMESSAGE || t == ChatMessageType.SPAM || t == ChatMessageType.MESBOX
+                || t == ChatMessageType.ENGINE || t == ChatMessageType.DIALOG;
+        if (runner != null && game) runner.onMessage(e.getMessage());
     }
 
     // ------------------------------------------------------------------ controller (Swing thread)
@@ -170,6 +174,7 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
             runner = null;
             queue.clear();
             api.walker.cancel();
+            api.bank.cancelActions();
             log("Run stopped");
             publish();
         });

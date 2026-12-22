@@ -17,6 +17,7 @@ import org.pureapps.api.Tabs;
 import org.pureapps.api.Walker;
 import org.pureapps.api.models.EquippedItem;
 import org.pureapps.api.models.Loadout;
+import org.pureapps.api.util.Reachability;
 
 /**
  * Runs one set: picks a ready step at random and drives it through its phases, one action per
@@ -74,6 +75,8 @@ final class Runner {
     private int walkCalls;
     private int lastClick = -100;
     private int lastBankCall = -100;
+    private boolean stripped;
+    private int emoteTries;
     private int emoteIndex;
     private boolean animSeen;
     private int lastDialogueTick;
@@ -107,6 +110,7 @@ final class Runner {
             pausedFrom = phase;
             phase = Phase.PAUSED;
             api.walker.cancel();
+            api.bank.cancelActions();
             status = "Paused";
         }
     }
@@ -116,8 +120,11 @@ final class Runner {
         if (phase != Phase.PAUSED) return;
         problem = null;
         attempt = 0;
-        if (step == null || pausedFrom == Phase.PICK || pausedFrom == Phase.SHOP) {
-            toPhase(pausedFrom == null ? Phase.PICK : pausedFrom);
+        if (pausedFrom == Phase.SHOP) {
+            shopped = false;
+            startShopping();
+        } else if (step == null || pausedFrom == Phase.PICK) {
+            toPhase(Phase.PICK);
         } else {
             restartStep();
         }
@@ -163,7 +170,7 @@ final class Runner {
             return;
         }
 
-        if (step != null && step.wilderness && phase != Phase.ESCAPE && phase != Phase.EXIT
+        if (step != null && step.wilderness && phase != Phase.ESCAPE
                 && Planner.wildernessLevel(api.player.realLocation()) > 0) {
             net.runelite.api.Player threat = Danger.threat(api);
             if (threat != null) {
@@ -248,7 +255,9 @@ final class Runner {
     }
 
     private void restartStep() {
-        plan = step.bankAfterTeleport ? TELE_FIRST : NORMAL;
+        boolean teleWorn = step.tele == null || !step.tele.isWorn() || equippedId(step.tele.item) != -1;
+        plan = step.bankAfterTeleport && teleWorn ? TELE_FIRST : NORMAL;
+        stripped = false;
         tiles = Planner.spiral(step.tile, step.radius);
         tileIndex = 0;
         searched.clear();
@@ -261,29 +270,86 @@ final class Runner {
             callBank();
             return;
         }
-        Map<Integer, Integer> amounts = new LinkedHashMap<>();
+        if (tick - phaseTick > 60) {
+            fail("banking took over 60 ticks");
+            return;
+        }
+        if (tick - lastClick < 2) return;
         List<Req> worn = step.wornReqs();
-        for (Map.Entry<Req, Integer> e : Planner.stepNeeds(stepOnly()).entrySet()) {
-            Req r = e.getKey();
-            if (!step.exact && worn.contains(r) && equippedId(r) != -1) continue; // already worn
-            amounts.put(chooseId(r), e.getValue());
+        // 1. Exact and Wilderness steps start from nothing worn (exact: nothing extra; Wilderness: nothing at risk).
+        if ((step.exact || step.wilderness) && !stripped) {
+            if (wearsOtherThan(worn)) {
+                api.bank.depositEquipment();
+                lastClick = tick;
+                return;
+            }
+            stripped = true;
         }
-        Loadout l = Loadout.carrying(amounts);
-        if (step.exact) l = l.strippingWorn();
-        if (api.bank.reconcile(l)) return;
+        // 2. Worn items first, one at a time through the inventory, so they never crowd a full loadout.
+        for (Req r : worn) {
+            if (equippedId(r) != -1) continue;
+            int id = carriedId(r);
+            if (id != -1) {
+                api.bank.equip(id);
+            } else {
+                int bankId = bankedId(r);
+                if (bankId == -1) {
+                    reshop(r + " to wear");
+                    return;
+                }
+                if (api.inventory.emptySlots() == 0) {
+                    api.bank.depositInventory();
+                } else {
+                    api.bank.withdraw(bankId, 1);
+                }
+            }
+            lastClick = tick;
+            return;
+        }
+        // 3. Then exactly the carried items (and an inventory teleport).
+        Map<Integer, Integer> amounts = new LinkedHashMap<>();
+        List<Req> carriedReqs = new ArrayList<>(step.carry);
+        if (step.tele != null && !step.tele.isWorn()) carriedReqs.add(step.tele.item);
+        for (Req r : carriedReqs) amounts.merge(chooseId(r), r.qty, Math::max);
+        if (api.bank.reconcile(Loadout.carrying(amounts))) {
+            lastClick = tick;
+            return;
+        }
         List<Req> missing = new ArrayList<>();
-        for (Map.Entry<Req, Integer> e : Planner.stepNeeds(stepOnly()).entrySet()) {
-            Req r = e.getKey();
-            int have = carried(r) + (worn.contains(r) && equippedId(r) != -1 ? 1 : 0);
-            if (have < e.getValue()) missing.add(r);
-        }
+        for (Req r : carriedReqs) if (carried(r) < r.qty) missing.add(r);
         if (!missing.isEmpty()) {
-            out.say("Bank lacks " + missing + " for " + step.id + "; shopping again");
-            shopped = false;
-            startShopping();
+            reshop(missing.toString());
             return;
         }
         next();
+    }
+
+    /** The bank is short of something: count it as an attempt and shop again. */
+    private void reshop(String what) {
+        attempt++;
+        if (attempt >= MAX_ATTEMPTS) {
+            pauseWith("shopping", "Bank still lacks " + what + " for " + step.id + " after shopping " + attempt + " times");
+            return;
+        }
+        out.say("Bank lacks " + what + " for " + step.id + "; shopping again");
+        shopped = false;
+        startShopping();
+    }
+
+    private boolean wearsOtherThan(List<Req> allowed) {
+        for (EquipmentInventorySlot slot : EquipmentInventorySlot.values()) {
+            Optional<EquippedItem> w = api.equipment.get(slot);
+            if (!w.isPresent()) continue;
+            boolean ok = false;
+            for (Req r : allowed) if (r.accepts(w.get().getId())) ok = true;
+            if (!ok) return true;
+        }
+        return false;
+    }
+
+    private int bankedId(Req r) {
+        for (int id : r.ids) if (api.bank.cachedQuantity(id) > 0) return id;
+        return -1;
     }
 
     private void wear() {
@@ -296,9 +362,12 @@ final class Runner {
                 return;
             }
             if (tick - lastClick < 2) return;
-            boolean ok = api.bank.isOpen() ? api.bank.equip(id) : api.inventory.equip(id);
+            if (tick - phaseTick > 15) {
+                fail("couldn't wear " + r);
+                return;
+            }
+            if (api.bank.isOpen()) api.bank.equip(id); else api.inventory.equip(id);
             lastClick = tick;
-            if (!ok && tick - phaseTick > 10) fail("couldn't wear " + r);
             return;
         }
         if (api.bank.isOpen()) {
@@ -318,6 +387,11 @@ final class Runner {
         WorldPoint here = api.player.realLocation();
         if (here == null) return;
         if (!sent) {
+            if (!isExit && t.near != null && here.getPlane() == t.near.getPlane() && here.distanceTo(t.near) <= 25) {
+                out.say("Already near " + t.near + "; no need for " + t);
+                next();
+                return;
+            }
             if (api.bank.isOpen()) {
                 api.bank.close();
                 return;
@@ -401,16 +475,20 @@ final class Runner {
             return;
         }
         if (api.walker.isWalking()) api.walker.cancel();
+        if (Reachability.isBlocked(target)) {
+            nextTile(target + " is blocked");
+            return;
+        }
         if (!api.player.isMoving() && tick - lastClick > 2) {
             api.movement.walk(target);
             lastClick = tick;
-            if (++tries > 8) fail("can't stand on " + target);
+            if (++tries > 8) nextTile("can't stand on " + target);
         }
     }
 
     private void act() {
         readDialogue();
-        if (step.exact) {
+        if (step.exact && !sent && emoteIndex == 0 && !succeeded()) {
             String extra = notExact();
             if (extra != null) {
                 fail("carrying or wearing more than the step allows: " + extra);
@@ -485,6 +563,15 @@ final class Runner {
             }
             if (!animSeen && tick - sentTick < 4) return;
             sent = false;
+            if (!animSeen) {
+                if (++emoteTries >= 3) {
+                    fail("emote '" + name + "' didn't play after 3 clicks");
+                    return;
+                }
+                out.say("Emote " + name + " didn't play; clicking it again");
+                return;
+            }
+            emoteTries = 0;
             emoteIndex++;
             return;
         }
@@ -614,6 +701,7 @@ final class Runner {
             return;
         }
         if (!hopped) {
+            if (api.walker.isWalking()) api.walker.cancel();
             if (api.player.isInCombat() || tick - phaseTick < 2) return;
             out.say("Out of the Wilderness; hopping");
             api.login.hopSameType();
@@ -652,6 +740,7 @@ final class Runner {
         tries = 0;
         walkCalls = 0;
         emoteIndex = 0;
+        emoteTries = 0;
         failSeen = false;
         if (p != Phase.ACT && p != Phase.EXIT) messageSeen = false;
         out.progress();
