@@ -98,11 +98,25 @@ final class Step {
         return w;
     }
 
+    /**
+     * Food and a stamina potion, carried on every step that may carry extras (not an exact step).
+     * Not required to start a step: one eaten on the way is topped up at the next bank visit.
+     */
+    List<Req> supplies() {
+        List<Req> s = new ArrayList<>();
+        if (!exact) {
+            s.add(Items.food());
+            s.add(Items.stamina());
+        }
+        return s;
+    }
+
     /** Every requirement the step loads out with: carry, wear, travelWear and the teleports' items. */
     List<Req> allReqs() {
         List<Req> all = new ArrayList<>(carry);
         for (Req r : wearing()) if (!all.contains(r)) all.add(r);
         all.addAll(travelWear);
+        for (Req r : supplies()) if (!all.contains(r)) all.add(r);
         if (tele != null) all.add(tele.item);
         if (exit != null && (tele == null || !exit.item.equals(tele.item))) all.add(exit.item);
         return Collections.unmodifiableList(all);

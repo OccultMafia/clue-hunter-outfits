@@ -64,8 +64,11 @@ final class Items {
     static final Item ARDOUGNE_TAB = new Item(8011, "Ardougne teleport");
     static final Item WATCHTOWER_TAB = new Item(8012, "Watchtower teleport");
     static final Item RIMMINGTON_TAB = new Item(11741, "Rimmington teleport");
+    static final Item KHAZARD_TAB = new Item(24957, "Khazard teleport");
     static final Item KOUREND_TAB = new Item(28790, "Kourend castle teleport");
     static final Item TAI_BWO_WANNAI_SCROLL = new Item(12409, "Tai bwo wannai teleport");
+    static final Item LOBSTER = new Item(379, "Lobster");
+    static final Item STAMINA_4 = new Item(12625, "Stamina potion(4)");
     static final Item GLORY_6 = new Item(11978, "Amulet of glory(6)");
     static final Item BURNING_5 = new Item(21166, "Burning amulet(5)");
     static final Item SKILLS_6 = new Item(11968, "Skills necklace(6)");
@@ -132,6 +135,16 @@ final class Items {
 
     static Req skills() {
         return new Req(SKILLS_6, 1, false, 11111, 11109, 11107, 11105, 11970);
+    }
+
+    /** Food carried on every step that allows extras (not exact steps). */
+    static Req food() {
+        return new Req(LOBSTER, 4, false);
+    }
+
+    /** A stamina potion, any dose (lowest first), carried on every step that allows extras. */
+    static Req stamina() {
+        return new Req(STAMINA_4, 1, false, 12631, 12629, 12627);
     }
 
     static Req wealth() {

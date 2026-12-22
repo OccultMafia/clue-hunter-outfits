@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.Set;
 import net.runelite.api.EquipmentInventorySlot;
 import net.runelite.api.NPC;
+import net.runelite.api.Skill;
 import net.runelite.api.TileObject;
 import net.runelite.api.coords.WorldPoint;
 import org.pureapps.api.Api;
@@ -76,6 +77,8 @@ final class Runner {
     private int walkCalls;
     private int lastClick = -100;
     private int lastBankCall = -100;
+    private int lastEatTick = -100;
+    private int lastDrinkTick = -100;
     private boolean stripped;
     private int reshops;
     private int digClicks;
@@ -186,6 +189,8 @@ final class Runner {
             }
         }
 
+        if (step != null && phase != Phase.PICK && phase != Phase.SHOP && phase != Phase.BANK) sustain();
+
         switch (phase) {
             case PICK: pick(); break;
             case SHOP: shop(); break;
@@ -198,6 +203,22 @@ final class Runner {
             case EXIT: exit(); break;
             case ESCAPE: escape(); break;
             default: break;
+        }
+    }
+
+    /** Eats a lobster below half Hitpoints, and drinks a stamina potion below 30% run energy. */
+    private void sustain() {
+        int hp = api.skills.boosted(Skill.HITPOINTS);
+        int max = api.skills.level(Skill.HITPOINTS);
+        if (hp * 2 <= max && tick - lastEatTick > 2 && api.inventory.canEat()
+                && api.inventory.contains(Items.LOBSTER.id)) {
+            out.say("Hitpoints " + hp + "/" + max + "; eating a lobster");
+            api.inventory.eat(Items.LOBSTER.id);
+            lastEatTick = tick;
+        }
+        if (tick - lastDrinkTick > 4 && api.run.drinkStaminaIfBelow(30)) {
+            out.say("Run energy low; drinking a stamina potion");
+            lastDrinkTick = tick;
         }
     }
 
@@ -413,6 +434,7 @@ final class Runner {
     private Map<Req, Integer> loadFor(Step s) {
         Map<Req, Integer> own = new LinkedHashMap<>();
         for (Req r : s.carry) own.merge(r, r.qty, Math::max);
+        for (Req r : s.supplies()) own.merge(r, r.qty, Math::max);
         if (s.tele != null && !s.tele.isWorn()) own.merge(s.tele.item, 1, Math::max);
         if (!batchable(s)) return own;
         List<Step> batch = new ArrayList<>();

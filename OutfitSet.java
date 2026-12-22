@@ -104,8 +104,9 @@ enum OutfitSet {
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Karamja"))
                     .pieces(Items.CLUE_HUNTER_TROUSERS)
                     .note("Pothole Dungeon entrance, N of Tai Bwo Wannai (confirmed 2819,3126)"),
+            // The Watchtower tab's Yanille teleport needs the Watchtower quest: Khazard tab, walk west.
             Step.dig("ch-cloak", 2614, 3065, 0).radius(0)
-                    .tele(Tele.tab(Items.WATCHTOWER_TAB, "Yanille"))
+                    .tele(Tele.tab(Items.KHAZARD_TAB))
                     .pieces(Items.CLUE_HUNTER_CLOAK)
                     .note("SE of Yanille (confirmed 2614,3065)"),
             Step.dig("ch-helm", 2590, 3231, 0).radius(0)
