@@ -189,7 +189,10 @@ final class Runner {
             }
         }
 
-        if (step != null && phase != Phase.PICK && phase != Phase.SHOP && phase != Phase.BANK) sustain();
+        // Not while banking (the bank's inventory panel) or acting (an eat's animation would pass for a dig or emote).
+        if (step != null && !api.bank.isOpen()
+                && (phase == Phase.TELEPORT || phase == Phase.UNWEAR || phase == Phase.WALK
+                    || phase == Phase.EXIT || phase == Phase.ESCAPE)) sustain();
 
         switch (phase) {
             case PICK: pick(); break;
@@ -257,8 +260,23 @@ final class Runner {
             if (!remaining.contains(s) && !skipped.contains(s.id) && !Planner.done(s, this::owns, flags)) remaining.add(s);
         }
         shopping = new Shopping(api, out::say,
-                () -> Planner.shortfall(Planner.buyable(Planner.needs(remaining), this::have), this::have));
+                () -> Planner.shortfall(withSpares(Planner.buyable(Planner.needs(remaining), this::have), remaining),
+                        this::have));
         toPhase(Phase.SHOP);
+    }
+
+    /**
+     * Supplies are loaded once per trip but eaten and drunk on the way: buy one load per
+     * remaining step that carries them, so the bank can top the inventory up after each.
+     */
+    private static Map<Req, Integer> withSpares(Map<Req, Integer> needs, List<Step> steps) {
+        Map<Req, Integer> out = new LinkedHashMap<>(needs);
+        for (Req r : Arrays.asList(Items.food(), Items.stamina())) {
+            int n = 0;
+            for (Step s : steps) if (s.supplies().contains(r)) n++;
+            if (n > 0) out.merge(r, r.qty * n, Math::max);
+        }
+        return out;
     }
 
     private void shop() {

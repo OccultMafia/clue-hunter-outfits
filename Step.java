@@ -100,7 +100,7 @@ final class Step {
 
     /**
      * Food and a stamina potion, carried on every step that may carry extras (not an exact step).
-     * Not required to start a step: one eaten on the way is topped up at the next bank visit.
+     * Not required to start a step: one eaten on the way is topped up at the next bank visit (shopping buys a load per step).
      */
     List<Req> supplies() {
         List<Req> s = new ArrayList<>();
