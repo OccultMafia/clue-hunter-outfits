@@ -25,7 +25,7 @@ import net.runelite.client.ui.NavigationButton;
 import org.pureapps.api.scripts.Script;
 import org.pureapps.api.scripts.ScriptManifest;
 
-@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.6",
+@ScriptManifest(name = "Clue Hunter Outfits", version = "0.1.7",
         description = "Buys the items and teleports for the clue event sets (Clue hunter, Ornate, Robes of Ruin, "
                 + "Corrupted) and gets every piece. Needs Trusted mode and a members world.")
 public class Main extends Script implements CluePanel.Controller, Runner.Reporter {
@@ -83,6 +83,7 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
             loadFlags();
         }
         if (tick % 3 == 0) publish();
+        noticeDoneSteps();
         if (!running || (runner != null && runner.isPaused())) {
             bridge.progress(); // idle or paused on purpose: not stuck
         }
@@ -213,6 +214,24 @@ public class Main extends Script implements CluePanel.Controller, Runner.Reporte
     public void flag(String stepId) {
         flags.add(stepId);
         saveFlags();
+    }
+
+    /**
+     * A step without a piece (the Robes of Ruin dig) is remembered whenever its success text shows
+     * in a dialogue, even while idle, so a step done by hand isn't done again.
+     */
+    private void noticeDoneSteps() {
+        if (!flagsLoaded || !api.dialogue.isOpen()) return;
+        String text = api.dialogue.getText();
+        if (text == null) return;
+        for (OutfitSet set : OutfitSet.values()) {
+            for (Step s : set.steps) {
+                if (s.pieces.isEmpty() && s.successMessage != null && text.contains(s.successMessage) && flags.add(s.id)) {
+                    log("Saw '{}': step {} counts as done", s.successMessage, s.id);
+                    saveFlags();
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ state

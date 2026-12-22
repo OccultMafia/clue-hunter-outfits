@@ -33,7 +33,7 @@ enum OutfitSet {
     RUIN("Robes of Ruin", "Robes_of_Ruin.wiki",
             pieces(Items.HOOD_OF_RUIN, Items.ROBE_TOP_OF_RUIN, Items.ROBE_BOTTOM_OF_RUIN, Items.GLOVES_OF_RUIN,
                     Items.SOCKS_OF_RUIN, Items.CLOAK_OF_RUIN, Items.INFINITE_MONEY_BAG),
-            Step.dig("ruin-dig", 3187, 3165, 0).radius(3).exact()
+            Step.dig("ruin-dig", 3190, 3165, 0).exact()
                     .carry(Items.AMULET_OF_DEFENCE, Items.BLUE_DYE, Items.BOWL, Items.CHAOS_RUNE,
                             Items.EMERALD_AMULET, Items.FEATHER, Items.FIRE_TIARA, Items.FISH_FOOD, Items.HAMMER,
                             Items.LEATHER_COWL, Items.MIND_TIARA, Items.PIE_SHELL, Items.POISONED_FISH_FOOD,
@@ -44,7 +44,7 @@ enum OutfitSet {
                     .wear(Items.wealth())
                     .tele(Tele.tab(Items.LUMBRIDGE_TAB))
                     .success("You've found a new special clue")
-                    .note("A few tiles east of the Water Altar ruins, between a square rock (W) and a fallen log (SE); estimate, spiral r3"),
+                    .note("3190,3165: east of the Water Altar ruins, between a square rock and a fallen log (confirmed in game); then Continue the dialogue"),
             Step.vault("ruin-vault", 3190, 9834, 0, "Panic", "No", "Beckon", "Laugh", "Shrug", "Cry", "Spin",
                     "Yes", "Think", "Dance", "Blow Kiss", "Wave", "Bow", "Panic", "Headbang", "Jump for Joy", "Angry")
                     .after("ruin-dig")
