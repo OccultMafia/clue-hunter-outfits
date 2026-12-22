@@ -58,11 +58,11 @@ enum OutfitSet {
     ORNATE("Ornate armour", "Ornate_armour.wiki",
             pieces(Items.ORNATE_HELM, Items.ORNATE_TOP, Items.ORNATE_LEGS, Items.ORNATE_GLOVES,
                     Items.ORNATE_BOOTS, Items.ORNATE_CAPE),
-            Step.dig("ornate-gloves", 2985, 3192, 0)
+            Step.dig("ornate-gloves", 2977, 3194, 0)
                     .carry(Items.PIE_DISH)
                     .tele(Tele.worn(Items.glory(), EquipmentInventorySlot.AMULET, "Draynor Village"))
                     .pieces(Items.ORNATE_GLOVES, Items.ORNATE_BOOTS)
-                    .note("2985,3192 south-east of Rimmington near Skippy (confirmed in game)"),
+                    .note("2977,3194 near Skippy, SE of Rimmington (from the user; 2985,3192 also worked once)"),
             Step.dig("ornate-legs", 2989, 3291, 0)
                     .carry(Items.RAW_HERRING)
                     .tele(Tele.tab(Items.FALADOR_TAB))
