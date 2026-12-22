@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 H="$HOME/.runelite"
 SEP=":"
-CP=$(ls "$H"/pureapi/ide/PureApi-stubs-*.jar | head -1)
+CP=$(ls "$H"/pureapi/ide/PureApi-stubs-*.jar | head -1)$SEP$(ls "$H"/pureapi/lib/runelite-api-1.13.10.jar)
 for j in "$H"/repository2/*.jar; do
   case "$j" in *1.13.9*|*natives*) continue;; esac
   CP="$CP$SEP$j"

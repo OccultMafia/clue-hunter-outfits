@@ -1,0 +1,83 @@
+import java.util.*;
+import net.runelite.api.coords.WorldPoint;
+
+/** Self-tests for the pure classes. Run: sh tools/self-test.sh */
+public class SelfTests {
+    static int failures = 0, passed = 0;
+
+    static void check(String name, boolean ok, Object detail) {
+        if (ok) passed++; else { failures++; System.out.println("FAIL " + name + ": " + detail); }
+    }
+
+    public static void main(String[] args) {
+        // spiral: centre first, then ring 1, distinct tiles
+        WorldPoint c = new WorldPoint(3000, 3000, 0);
+        List<WorldPoint> s0 = Planner.spiral(c, 0);
+        check("spiral r0", s0.equals(List.of(c)), s0);
+        List<WorldPoint> s1 = Planner.spiral(c, 1);
+        check("spiral r1 size", s1.size() == 9 && new HashSet<>(s1).size() == 9, s1);
+        check("spiral r1 centre first", s1.get(0).equals(c), s1);
+        check("spiral r1 orthogonal before diagonal", s1.get(1).distanceTo(c) == 1
+                && Math.abs(s1.get(1).getX() - c.getX()) + Math.abs(s1.get(1).getY() - c.getY()) == 1, s1);
+        check("spiral r3 size", Planner.spiral(c, 3).size() == 49, Planner.spiral(c, 3).size());
+
+        // Wilderness maths
+        check("wildy chaos temple", Planner.wildernessLevel(new WorldPoint(3240, 3608, 0)) == 12,
+                Planner.wildernessLevel(new WorldPoint(3240, 3608, 0)));
+        check("wildy ge", Planner.wildernessLevel(new WorldPoint(3164, 3487, 0)) == 0, "");
+        check("wildy edge", Planner.wildernessLevel(new WorldPoint(3100, 3520, 0)) == 1, "");
+        check("attack in range", Planner.canAttack(50, 60, 12), "");
+        check("attack out of range", !Planner.canAttack(50, 63, 12), "");
+        check("no attack outside wildy", !Planner.canAttack(50, 50, 0), "");
+
+        // needs: tools counted once, consumed items summed
+        Step a = Step.dig("a", 1, 1, 0).tele(Tele.tab(Items.ARDOUGNE_TAB));
+        Step b = Step.dig("b", 2, 2, 0).tele(Tele.tab(Items.ARDOUGNE_TAB));
+        Map<Req, Integer> n = Planner.needs(List.of(a, b));
+        check("needs spade once", n.get(Items.one(Items.SPADE)) == 1, n);
+        check("needs two tabs", n.get(Items.used(Items.ARDOUGNE_TAB)) == 2, n);
+        Map<Req, Integer> sf = Planner.shortfall(n, r -> r.buy.id == Items.ARDOUGNE_TAB.id ? 1 : 5);
+        check("shortfall one tab", sf.size() == 1 && sf.get(Items.used(Items.ARDOUGNE_TAB)) == 1, sf);
+
+        // ready / done
+        Set<String> flags = new HashSet<>();
+        List<Step> ready = Planner.ready(OutfitSet.RUIN, id -> false, flags, Set.of());
+        check("ruin: only the dig is ready", ready.size() == 1 && ready.get(0).id.equals("ruin-dig"), ready);
+        flags.add("ruin-dig");
+        ready = Planner.ready(OutfitSet.RUIN, id -> false, flags, Set.of());
+        check("ruin: vault after the dig", ready.size() == 1 && ready.get(0).id.equals("ruin-vault"), ready);
+        check("corrupted: 4 ready", Planner.ready(OutfitSet.CORRUPTED, id -> false, flags, Set.of()).size() == 4, "");
+        check("skipped left out", Planner.ready(OutfitSet.CORRUPTED, id -> false, flags,
+                Set.of("corrupted-helm")).size() == 3, "");
+        check("owned helm step done", Planner.done(OutfitSet.CORRUPTED.step("corrupted-helm"),
+                id -> id == Items.CORRUPTED_HELM.id, flags), "");
+        check("complete when all owned", Planner.complete(OutfitSet.ORNATE, id -> true), "");
+        check("not complete", !Planner.complete(OutfitSet.ORNATE, id -> id != Items.ORNATE_CAPE.id), "");
+        check("complete set has no ready steps", Planner.ready(OutfitSet.ORNATE, id -> true, flags, Set.of()).isEmpty(), "");
+
+        // data sanity
+        for (OutfitSet set : OutfitSet.values()) {
+            Set<String> ids = new HashSet<>();
+            Set<Integer> rewarded = new HashSet<>();
+            for (Step st : set.steps) {
+                check(set + " unique id " + st.id, ids.add(st.id), st.id);
+                for (String dep : st.after) check(set + " " + st.id + " after exists", set.step(dep) != null, dep);
+                for (Item p : st.pieces) rewarded.add(p.id);
+                check(set + " " + st.id + " has a way to finish", !st.pieces.isEmpty() || st.successMessage != null, st.id);
+                if (st.kind == Step.Kind.TALK) check(set + " " + st.id + " npc", st.npcId > 0, st.npcId);
+                if (st.kind == Step.Kind.EMOTES || st.kind == Step.Kind.VAULT)
+                    check(set + " " + st.id + " emotes", !st.emotes.isEmpty(), st.id);
+            }
+            for (Item p : set.pieces) check(set + " piece " + p + " rewarded by a step", rewarded.contains(p.id), p);
+        }
+        Step dig = OutfitSet.RUIN.step("ruin-dig");
+        Set<Integer> dig28 = new HashSet<>();
+        for (Req r : dig.carry) dig28.add(r.buy.id);
+        for (Req r : dig.travelWear) dig28.add(r.buy.id);
+        check("ruin dig: 28 distinct items", dig28.size() == 28 && dig.carry.size() + dig.travelWear.size() == 28, dig28.size());
+        check("ruin dig: room for the tab", dig.carry.size() + 1 == 28, dig.carry.size());
+
+        System.out.println(failures == 0 ? "ALL PASS (" + passed + ")" : failures + " FAILED, " + passed + " passed");
+        System.exit(failures == 0 ? 0 : 1);
+    }
+}
