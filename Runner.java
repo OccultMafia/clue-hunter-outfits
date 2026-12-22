@@ -274,6 +274,7 @@ final class Runner {
             next();
             return;
         }
+        if (tick - lastClick >= 2 && makeItems()) return; // needs the bank closed part of the time
         if (!api.bank.isOpen()) {
             callBank();
             return;
@@ -283,7 +284,6 @@ final class Runner {
             return;
         }
         if (tick - lastClick < 2) return;
-        if (makeItems()) return;
         List<Req> worn = step.wornReqs();
         // 1. Exact and Wilderness steps start from nothing worn (exact: nothing extra; Wilderness: nothing at risk).
         if ((step.exact || step.wilderness) && !stripped) {
