@@ -21,7 +21,7 @@
   - No Rimmington tab on the GE: the glory's Draynor Village teleport is used instead.
 
 ## Where We Are
-v0.1.23 (2026-12-24): fixes for the unattended runs' failures, compiled, self-tested and reviewed, NOT yet run in game:
+v0.1.24 (2026-12-24): fixes for the unattended runs' failures, compiled, self-tested and reviewed, NOT yet run in game:
 - ruin-vault banks the WHOLE inventory before the emotes (user request: nothing goes into the vault, no food either); leaves the vault with the ring of wealth (no exit on foot).
 - Bank limit is 150 ticks from when the bank opens. Digs count only with animation 830, up to 3 on a confirmed tile.
 - A piece that arrives late ends its step. ornate-cape: eats before and between digs, needs food to go in, escapes when low.

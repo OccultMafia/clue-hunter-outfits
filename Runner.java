@@ -466,7 +466,7 @@ final class Runner {
         if (step.kind == Step.Kind.VAULT) {
             int left = api.inventory.usedSlots();
             if (left > 0) {
-                if (tick - bankOpenTick < 20) return; // a deposit may still be on its way
+                if (tick - lastClick < 6) return; // a deposit may still be on its way
                 fail("the bank left " + left + " items in the inventory; the vault needs it empty");
                 return;
             }
@@ -729,6 +729,14 @@ final class Runner {
             out.say("Already inside the vault; searching");
             messageSeen = true;
             goTo(plan.indexOf(Phase.ACT));
+            return;
+        }
+        if (step.kind == Step.Kind.VAULT && (api.inventory.usedSlots() > 0 || equippedId(Items.wealth()) == -1)) {
+            // The way out is the ring (its last charge may have gone on the trip here), and nothing is carried in.
+            out.say("Not ready for the vault (" + api.inventory.usedSlots() + " items carried, ring of wealth "
+                    + (equippedId(Items.wealth()) == -1 ? "not worn" : "worn") + "); banking again");
+            api.walker.cancel();
+            goTo(plan.indexOf(Phase.BANK));
             return;
         }
         boolean arrived = step.kind == Step.Kind.TALK
