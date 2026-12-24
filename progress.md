@@ -1,6 +1,6 @@
 # Progress Checkpoint
 
-**Date:** 2026-12-23 07:45
+**Date:** 2026-12-24
 **Project:** Clue Hunter Outfits: a trusted PureApi Scripter script that buys every item and teleport on the GE and gets the clue-event sets (Corrupted, Robes of Ruin, Ornate, Clue hunter), ticked sets in a random order. Claude Bridge reports incidents to Claude Code.
 
 ## What We Accomplished
@@ -21,19 +21,15 @@
   - No Rimmington tab on the GE: the glory's Draynor Village teleport is used instead.
 
 ## Where We Are
-Starting the last set: **Clue hunter outfit** (`OutfitSet.CLUE_HUNTER` in `OutfitSet.java`). Its tiles are still wiki pins, searched in a spiral of radius 2:
-- ch-gloves 2579,3378 (skills necklace, Fishing Guild)
-- ch-garb 1595,3628 (Kourend castle teletab 28790: may not work without Client of Kourend)
-- ch-trousers 2819,3126 (Tai bwo wannai scroll, "Teleport")
-- ch-cloak 2614,3065 (Watchtower tab, "Yanille")
-- ch-helm 2590,3231 (Ardougne tab; carry nature rune, leather boots, superantipoison(1))
+v0.1.22 (2026-12-24): fixes for the unattended runs' failures, compiled, self-tested and reviewed, NOT yet run in game:
+- ruin-vault banks unless the missing pieces fit; leaves the vault with the ring of wealth (no exit on foot).
+- Bank limit is 150 ticks from when the bank opens. Digs count only with animation 830, up to 3 on a confirmed tile.
+- A piece that arrives late ends its step. ornate-cape: eats before and between digs, needs food to go in, escapes when low.
+- Open: ornate-top once couldn't wear or use the glory (incident 20261223-154241); cause unknown.
 
 ## Current State
-**Status:** Working for three sets. Clue hunter is untested. Everything is committed and pushed (latest a5880de); the tree is clean apart from this file.
-
-Tiles confirmed (user or game), already in OutfitSet:
-- Ruin dig 3190,3165 (then Continue); vault gates 3191,9825.
-- Ornate gloves 2977,3194, legs 2991,3295, top 3034,3518, cape 3235,3631, helm 3246,3362 (shield carried, nothing worn).
+Corrupted, Ruin and Ornate have completed on several accounts. Clue hunter: tiles confirmed by the user; the garb (glory
+Draynor) and cloak (Khazard tab) teleports are untested. No completed run found yet.
 
 ## Blockers / Issues
 - The bridge watcher Monitor expires every 30 min. Re-arm it with `python "C:/Users/Lenny/.runelite/pureapi/claude-bridge/plugin/watch.py"` (Monitor, 1800000 ms).

@@ -13,6 +13,7 @@ import net.runelite.api.NPC;
 import net.runelite.api.Skill;
 import net.runelite.api.TileObject;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.gameval.AnimationID;
 import org.pureapps.api.Api;
 import org.pureapps.api.Tabs;
 import org.pureapps.api.Walker;
@@ -42,6 +43,10 @@ final class Runner {
 
     private static final int MAX_ATTEMPTS = 3;
     private static final int MAX_ESCAPES = 5;
+    /** Ticks with the bank open before banking fails: a 28-item load takes about 60 by itself. */
+    private static final int BANK_TICKS = 150;
+    /** Ticks of moving during a death recovery that count as progress; past it the watchdog may report. */
+    private static final int RECOVERY_TICKS = 1500;
     private static final List<Phase> NORMAL = Arrays.asList(Phase.BANK, Phase.WEAR, Phase.TELEPORT,
             Phase.UNWEAR, Phase.WALK, Phase.ACT, Phase.EXIT);
     private static final List<Phase> TELE_FIRST = Arrays.asList(Phase.TELEPORT, Phase.BANK, Phase.WEAR,
@@ -82,6 +87,12 @@ final class Runner {
     private boolean stripped;
     private int reshops;
     private int digClicks;
+    private int digRepeats;
+    private int digWalks;
+    private int bankOpenTick = -1;
+    private int recoverTick;
+    private int vaultExits;
+    private int vaultExitTick = -100;
     private long teleSignature;
     private int emoteTries;
     private int emoteIndex;
@@ -129,6 +140,7 @@ final class Runner {
         if (phase != Phase.PAUSED) return;
         problem = null;
         attempt = 0;
+        vaultExits = 0;
         if (pausedFrom == Phase.SHOP) {
             shopped = false;
             startShopping();
@@ -165,8 +177,12 @@ final class Runner {
 
         if (api.graves.needsRecovery()) {
             status = "Getting items back after a death";
-            if (!recovering) out.say("Died; recovering items");
+            if (!recovering) {
+                out.say("Died; recovering items");
+                recoverTick = tick;
+            }
             recovering = true;
+            if (api.player.isMoving() && tick - recoverTick < RECOVERY_TICKS) out.progress(); // a long walk to the grave
             api.graves.tick();
             return;
         }
@@ -186,13 +202,34 @@ final class Runner {
                 out.say("Wilderness: " + threat.getName() + " (level " + threat.getCombatLevel()
                         + ") can attack; leaving");
                 toPhase(Phase.ESCAPE);
+            } else if (phase != Phase.EXIT && api.skills.boosted(Skill.HITPOINTS) * 3 <= api.skills.level(Skill.HITPOINTS)
+                    && !api.inventory.contains(Items.LOBSTER.id)) {
+                out.say("Wilderness: low Hitpoints and no food left; leaving");
+                toPhase(Phase.ESCAPE);
             }
         }
+
+        // The piece can arrive after its step gave up (a slow dig in combat): don't do the step again.
+        if (step != null && pieceArrived() && (phase == Phase.BANK || phase == Phase.WEAR || phase == Phase.TELEPORT
+                || phase == Phase.UNWEAR || phase == Phase.WALK)) {
+            out.say("The piece of " + step.id + " is here already");
+            api.walker.cancel();
+            goTo(plan.indexOf(Phase.EXIT));
+        }
+        if ((phase == Phase.PICK || phase == Phase.SHOP || phase == Phase.BANK) && leaveVault()) return;
 
         // Not while banking (the bank's inventory panel) or acting (an eat's animation would pass for a dig or emote).
         if (step != null && !api.bank.isOpen()
                 && (phase == Phase.TELEPORT || phase == Phase.UNWEAR || phase == Phase.WALK
-                    || phase == Phase.EXIT || phase == Phase.ESCAPE)) sustain();
+                    || phase == Phase.EXIT || phase == Phase.ESCAPE)) {
+            sustain();
+            // Heal up before going into the Wilderness, not on arrival.
+            if (phase == Phase.TELEPORT && step.wilderness && !sent && lowHitpoints()) {
+                status = "Eating before the Wilderness";
+                if (!api.inventory.contains(Items.LOBSTER.id)) goTo(plan.indexOf(Phase.BANK));
+                return;
+            }
+        }
 
         switch (phase) {
             case PICK: pick(); break;
@@ -210,19 +247,70 @@ final class Runner {
     }
 
     /** Eats a lobster below half Hitpoints, and drinks a stamina potion below 30% run energy. */
-    private void sustain() {
+    private boolean sustain() {
+        boolean used = false;
         int hp = api.skills.boosted(Skill.HITPOINTS);
         int max = api.skills.level(Skill.HITPOINTS);
-        if (hp * 2 <= max && tick - lastEatTick > 2 && api.inventory.canEat()
+        if (lowHitpoints() && tick - lastEatTick > 2 && api.inventory.canEat()
                 && api.inventory.contains(Items.LOBSTER.id)) {
             out.say("Hitpoints " + hp + "/" + max + "; eating a lobster");
             api.inventory.eat(Items.LOBSTER.id);
             lastEatTick = tick;
+            used = true;
         }
         if (tick - lastDrinkTick > 4 && api.run.drinkStaminaIfBelow(30)) {
             out.say("Run energy low; drinking a stamina potion");
             lastDrinkTick = tick;
+            used = true;
         }
+        return used;
+    }
+
+    private boolean lowHitpoints() {
+        return api.skills.boosted(Skill.HITPOINTS) * 2 <= api.skills.level(Skill.HITPOINTS);
+    }
+
+    private boolean pieceArrived() {
+        return !step.pieces.isEmpty() && Planner.done(step, this::owns, flags);
+    }
+
+    /**
+     * The vault has no way out on foot: only a teleport or the emotes again. Uses the worn ring of
+     * wealth, unless the vault step can go on searching from here. True while it is leaving.
+     */
+    private boolean leaveVault() {
+        if (!inVault(api.player.realLocation())) {
+            vaultExits = 0;
+            vaultExitTick = -100;
+            return false;
+        }
+        if (phase == Phase.BANK && step.kind == Step.Kind.VAULT && carriesStep(step)) return false;
+        if (tick - vaultExitTick <= 12) return true;
+        if (vaultExits >= 3) {
+            pauseWith("stuck", "The ring of wealth didn't leave the vault after 3 tries");
+            return true;
+        }
+        status = "Leaving the vault";
+        if (equippedId(Items.wealth()) == -1) {
+            int ring = carriedId(Items.wealth());
+            if (ring == -1) {
+                pauseWith("stuck", "In the vault without a charged ring of wealth: teleport out, then Resume");
+            } else if (tick - lastClick >= 2) {
+                api.inventory.equip(ring);
+                lastClick = tick;
+            }
+            return true;
+        }
+        if (api.bank.isOpen()) {
+            api.bank.close();
+            return true;
+        }
+        if (api.equipment.interact(EquipmentInventorySlot.RING, "Grand Exchange")) {
+            vaultExits++;
+            out.say("Leaving the vault with the ring of wealth");
+            vaultExitTick = tick;
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ phases
@@ -314,6 +402,7 @@ final class Runner {
         }
         searched.clear();
         opens.clear();
+        resetDig();
         goTo(0);
     }
 
@@ -329,8 +418,9 @@ final class Runner {
             callBank();
             return;
         }
-        if (tick - phaseTick > 60) {
-            fail("banking took over 60 ticks");
+        if (bankOpenTick == -1) bankOpenTick = tick; // the walk to the bank doesn't count
+        if (tick - bankOpenTick > BANK_TICKS) {
+            fail("banking took over " + BANK_TICKS + " ticks");
             return;
         }
         if (tick - lastClick < 2) return;
@@ -377,6 +467,7 @@ final class Runner {
         List<Req> missingOwn = new ArrayList<>();
         List<Req> ownReqs = new ArrayList<>(step.carry);
         if (step.tele != null && !step.tele.isWorn()) ownReqs.add(step.tele.item);
+        if (step.wilderness) ownReqs.add(Items.food()); // never go in without it
         for (Map.Entry<Req, Integer> e : load.entrySet()) {
             if (carried(e.getKey()) >= e.getValue()) continue;
             missing.add(e.getKey());
@@ -436,8 +527,13 @@ final class Runner {
         return !s.exact && !s.wilderness;
     }
 
-    /** The step's carry items and inventory teleport are carried, and its worn items worn or carried. */
+    /** The step's carry items and inventory teleport are carried, its worn items worn or carried, and the vault's pieces fit. */
     private boolean carriesStep(Step s) {
+        if (s.kind == Step.Kind.VAULT) {
+            int missing = 0;
+            for (Item p : s.pieces) if (!owns(p.id)) missing++;
+            if (api.inventory.emptySlots() < missing) return false;
+        }
         for (Req r : s.carry) if (carried(r) < r.qty) return false;
         if (s.tele != null && !s.tele.isWorn() && carried(s.tele.item) < 1) return false;
         for (Req r : s.wornReqs()) if (equippedId(r) == -1 && carried(r) < 1) return false;
@@ -689,7 +785,18 @@ final class Runner {
     private void dig() {
         status = "Digging at " + tiles.get(tileIndex) + " (" + (tileIndex + 1) + "/" + tiles.size() + ")";
         if (!sent) {
-            if (api.player.isMoving()) return;
+            if (api.player.isMoving() || sustain()) return;
+            WorldPoint at = api.player.realLocation();
+            if (at == null) return;
+            if (!at.equals(tiles.get(tileIndex))) { // auto-retaliate moved the player
+                if (++digWalks > 5) {
+                    fail("kept being moved off " + tiles.get(tileIndex));
+                    return;
+                }
+                out.say("At " + at + ", not on the dig tile; walking back");
+                goTo(plan.indexOf(Phase.WALK));
+                return;
+            }
             messageSeen = false;
             if (api.inventory.interact(Items.SPADE.id, "Dig")) {
                 sent = true;
@@ -710,18 +817,26 @@ final class Runner {
             next();
             return;
         }
-        if (api.player.isAnimating()) animSeen = true;
+        // Only the dig itself: in combat a block or an eat animates too.
+        if (api.player.getAnimation() == AnimationID.HUMAN_DIG) animSeen = true;
         if (!animSeen && lastDialogueTick < sentTick && tick - sentTick >= 4) {
             // The Dig click didn't land (no dig animation): dig again on the same tile.
-            if (++digClicks >= 3) {
-                fail("the spade's Dig didn't play after 3 clicks at " + tiles.get(tileIndex));
+            if (++digClicks >= 5) {
+                fail("the spade's Dig didn't play after 5 clicks at " + tiles.get(tileIndex));
                 return;
             }
             out.say("No dig animation at " + tiles.get(tileIndex) + "; digging again");
             sent = false;
             return;
         }
-        if (tick - Math.max(sentTick, lastDialogueTick) >= 6) nextTile("nothing at " + tiles.get(tileIndex));
+        if (tick - Math.max(sentTick, lastDialogueTick) >= 6) {
+            if (tiles.size() == 1 && ++digRepeats < 3) { // a confirmed tile: an attacker can interrupt the dig
+                out.say("Nothing at " + tiles.get(tileIndex) + " yet; digging again");
+                sent = false;
+                return;
+            }
+            nextTile("nothing at " + tiles.get(tileIndex));
+        }
     }
 
     private void emotes() {
@@ -926,7 +1041,7 @@ final class Runner {
             Tele t = step.exit != null ? step.exit : step.tele;
             if (!sent) {
                 teleFrom = here;
-                if (t != null && t.isWorn() && api.equipment.interact(t.slot, t.action)) {
+                if (tries < 2 && t != null && t.isWorn() && api.equipment.interact(t.slot, t.action)) {
                     sent = true;
                     sentTick = tick;
                 } else if (!api.walker.isWalking()) {
@@ -934,6 +1049,7 @@ final class Runner {
                 }
             } else if (tick - sentTick > 8) {
                 sent = false;
+                tries++; // after two, walk out
             }
             return;
         }
@@ -978,14 +1094,22 @@ final class Runner {
         walkCalls = 0;
         emoteIndex = 0;
         emoteTries = 0;
-        digClicks = 0;
+        bankOpenTick = -1;
         failSeen = false;
         if (p != Phase.ACT && p != Phase.EXIT) messageSeen = false;
         out.progress();
     }
 
+    /** The dig counters last for one tile, walks back to it included. */
+    private void resetDig() {
+        digClicks = 0;
+        digRepeats = 0;
+        digWalks = 0;
+    }
+
     private void nextTile(String why) {
         tileIndex++;
+        resetDig();
         if (tileIndex >= tiles.size()) {
             fail(why + "; tried all " + tiles.size() + " tiles within " + step.radius + " of " + step.tile);
             return;
@@ -1021,6 +1145,17 @@ final class Runner {
     }
 
     private void fail(String why) {
+        if (phase != Phase.EXIT && pieceArrived()) {
+            out.say("Step " + step.id + ": " + why + ", but its piece is here");
+            api.walker.cancel();
+            goTo(plan.indexOf(Phase.EXIT));
+            return;
+        }
+        if (phase == Phase.EXIT && Planner.wildernessLevel(api.player.realLocation()) > 0) {
+            out.say("Couldn't leave the Wilderness (" + why + "); escaping");
+            toPhase(Phase.ESCAPE);
+            return;
+        }
         attempt++;
         out.say("Step " + step.id + " failed (attempt " + attempt + "): " + why);
         api.walker.cancel();
