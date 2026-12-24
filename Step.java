@@ -99,12 +99,13 @@ final class Step {
     }
 
     /**
-     * Food and a stamina potion, carried on every step that may carry extras (not an exact step).
+     * Food and a stamina potion, carried on every step that may carry extras (not an exact step,
+     * nor the vault, which is entered with an empty inventory).
      * Not required to start a step: one eaten on the way is topped up at the next bank visit (shopping buys a load per step).
      */
     List<Req> supplies() {
         List<Req> s = new ArrayList<>();
-        if (!exact) {
+        if (!exact && kind != Kind.VAULT) {
             s.add(Items.food());
             s.add(Items.stamina());
         }

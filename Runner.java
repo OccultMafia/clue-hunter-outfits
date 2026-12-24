@@ -459,9 +459,18 @@ final class Runner {
         Map<Req, Integer> load = loadFor(step);
         Map<Integer, Integer> amounts = new LinkedHashMap<>();
         for (Map.Entry<Req, Integer> e : load.entrySet()) amounts.merge(chooseId(e.getKey()), e.getValue(), Math::max);
-        if (api.bank.reconcile(Loadout.carrying(amounts))) {
+        if (api.bank.reconcile(amounts.isEmpty() ? Loadout.nothing() : Loadout.carrying(amounts))) {
             lastClick = tick;
             return;
+        }
+        if (step.kind == Step.Kind.VAULT) {
+            int left = api.inventory.usedSlots();
+            if (left > 0) {
+                if (tick - bankOpenTick < 20) return; // a deposit may still be on its way
+                fail("the bank left " + left + " items in the inventory; the vault needs it empty");
+                return;
+            }
+            out.say("Inventory banked; going to the vault empty");
         }
         List<Req> missing = new ArrayList<>();
         List<Req> missingOwn = new ArrayList<>();
@@ -532,7 +541,8 @@ final class Runner {
         if (s.kind == Step.Kind.VAULT) {
             int missing = 0;
             for (Item p : s.pieces) if (!owns(p.id)) missing++;
-            if (api.inventory.emptySlots() < missing) return false;
+            // Outside: everything is banked before the emotes. Inside (a retry): the missing pieces only have to fit.
+            if (inVault(api.player.realLocation()) ? api.inventory.emptySlots() < missing : api.inventory.usedSlots() > 0) return false;
         }
         for (Req r : s.carry) if (carried(r) < r.qty) return false;
         if (s.tele != null && !s.tele.isWorn() && carried(s.tele.item) < 1) return false;
@@ -550,7 +560,7 @@ final class Runner {
         for (Req r : s.carry) own.merge(r, r.qty, Math::max);
         for (Req r : s.supplies()) own.merge(r, r.qty, Math::max);
         if (s.tele != null && !s.tele.isWorn()) own.merge(s.tele.item, 1, Math::max);
-        if (!batchable(s)) return own;
+        if (!batchable(s) || s.kind == Step.Kind.VAULT) return own;
         List<Step> batch = new ArrayList<>();
         for (Step o : set.steps) {
             if (batchable(o) && !skipped.contains(o.id) && !Planner.done(o, this::owns, flags)) batch.add(o);
